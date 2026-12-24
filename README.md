@@ -22,7 +22,7 @@ Desktop and mobile. No install, no account.
 - **Four phases per boss.** Every boss opens with at least five skills. At 75%, 50% and 25% health it gains a new skill or upgrades an old one, and the game names what changed.
 - **Readable, punishing combat.** Manage stamina, break poise, parry on time. A white flash can be blocked, parried or rolled; a red flash can only be dodged.
 - **Boons.** Each victory offers a choice of one from three blessings that last for the rest of the run.
-- **Everything is made by code.** Python scripts draw the sprites, six-layer arenas, fire, water and lightning at 1280×720, and the browser synthesises music and sound effects.
+- **Everything is made by code.** Python scripts draw the sprites, layered parallax arenas, fire, water and lightning at 1280×720, and the browser synthesises music and sound effects.
 - **Runs anywhere.** On a slow device the game lowers its rendering resolution instead of slowing the fight down.
 - **Plays anywhere.** Keyboard and mouse, gamepad, or multi-touch in landscape and portrait.
 
