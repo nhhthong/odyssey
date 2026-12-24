@@ -12,10 +12,10 @@ const ICON: Record<string, string> = {
   pause: '...........|..##...##..|..##...##..|..##...##..|..##...##..|..##...##..|..##...##..|..##...##..|..##...##..|..##...##..|...........',
 };
 const icon = (n: string) => `<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${ICON[n].split('|').flatMap((r, y) => [...r].flatMap((c, x) => (c === '#' ? [`<rect x="${x}" y="${y}" width="1" height="1"/>`] : []))).join('')}</svg>`;
-const NAMES: [Button, string][] = [['attack', 'Đánh'], ['heavy', 'Nặng'], ['roll', 'Lăn'], ['block', 'Khiên'], ['jump', 'Nhảy'], ['heal', 'Nectar']];
+const NAMES: [Button, string][] = [['attack', 'Attack'], ['heavy', 'Heavy'], ['roll', 'Roll'], ['block', 'Shield'], ['jump', 'Jump'], ['heal', 'Nectar']];
 
 export const root = document.createElement('div'); root.id = 'touch'; root.hidden = true;
-root.innerHTML = `<div class="zone"><div class="stick"><i></i></div></div>${NAMES.map(([b, t]) => `<div class="tb ${b}" role="button" aria-label="${t}">${icon(b)}<span>${t}</span></div>`).join('')}<div class="tb pause" role="button" aria-label="Tạm dừng">${icon('pause')}</div>`;
+root.innerHTML = `<div class="zone"><div class="stick"><i></i></div></div>${NAMES.map(([b, t]) => `<div class="tb ${b}" role="button" aria-label="${t}">${icon(b)}<span>${t}</span></div>`).join('')}<div class="tb pause" role="button" aria-label="Pause">${icon('pause')}</div>`;
 export let active = matchMedia('(pointer: coarse)').matches;
 const flasks = root.querySelector('.heal span')!; export const setFlasks = (n: number) => { flasks.textContent = `×${n}`; root.querySelector('.heal')!.classList.toggle('off', n === 0); };
 export const buzz = (ms: number | number[]) => { if (active) navigator.vibrate?.(ms); };

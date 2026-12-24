@@ -1,4 +1,4 @@
-@import '@fontsource/vt323/400.css';
+@import '@fontsource/vt323/latin-400.css';
 :root{--gold:#fcc758;--gold2:#cf8c2c;--ink:#0e0a10;--red:#cc3621;--bone:#f2ead8}
 *{box-sizing:border-box;margin:0}html,body{height:100%;background:#08060a;overflow:hidden}
 body{--s:min(1dvw,1.7778dvh);--u:var(--s);display:grid;place-items:center;font-family:VT323,monospace;color:var(--bone);user-select:none}

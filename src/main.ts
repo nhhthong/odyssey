@@ -38,14 +38,14 @@ function show(cls: string, html: string) { toast.classList.remove('on'); hint.cl
 function on(sel: string, f: (b: HTMLButtonElement) => void) { screen.querySelectorAll<HTMLButtonElement>(sel).forEach(b => b.addEventListener('click', () => { audio.unlock(); audio.play('ui'); f(b); })); }
 function say(big: string, small = '', ms = 1500) { hint.classList.remove('on'); toast.innerHTML = `${big}<small>${small}</small>`; toast.classList.add('on'); later(() => toast.classList.remove('on'), ms); }
 
-const keys = () => touch.active ? `<div class="keys"><b>Nửa trái</b><span>kéo để đi</span><b>Đánh</b><span>đâm giáo (3 đòn)</span><b>Lăn</b><span>né mọi đòn</span><b>Nặng</b><span>đòn mạnh, phá thế</span><b>Khiên</b><span>giữ để đỡ, đúng lúc = parry</span><b>Nectar</b><span>hồi máu</span></div>` : `<div class="keys"><b>A D</b><span>di chuyển</span><b>J / chuột trái</b><span>đâm giáo (3 đòn)</span><b>W / Space</b><span>nhảy</span><b>K / chuột phải</b><span>đòn nặng</span><b>L / Shift</b><span>lăn né</span><b>I / S (giữ)</b><span>giơ khiên, đúng lúc = parry</span><b>E</b><span>uống nectar</span><b>Esc</b><span>tạm dừng</span></div>`;
+const keys = () => touch.active ? `<div class="keys"><b>Left half</b><span>drag to move</span><b>Attack</b><span>spear combo (3 hits)</span><b>Roll</b><span>dodges everything</span><b>Heavy</b><span>breaks poise</span><b>Shield</b><span>hold to block, time it to parry</span><b>Nectar</b><span>heals</span></div>` : `<div class="keys"><b>A D</b><span>move</span><b>J / left click</b><span>spear combo (3 hits)</span><b>W / Space</b><span>jump</span><b>K / right click</b><span>heavy attack</span><b>L / Shift</b><span>dodge roll</span><b>I / S (hold)</b><span>block, time it to parry</span><b>E</b><span>drink nectar</span><b>Esc</b><span>pause</span></div>`;
 
 function title() {
   cancel(); mode = 'title'; practice = -1; hud.hidden = true; hint.classList.remove('on'); toast.classList.remove('on'); scene.running = false; scene.attract = true;
   scene.setWorld(createWorld(BOSSES[save.stage], mods())); world().p.x = 270; world().b.x = 590; audio.music('title');
   const going = save.stage > 0 || save.deaths > 0;
-  show('title', `<div><h1>NOSTOS</h1><p style="font-size:3.4cqw">Đường về Ithaca</p></div>
-  <div class="row"><button data-first id="go">${going ? `Tiếp tục: ${BOSSES[save.stage].name}` : 'Lên đường'}</button>${going ? '<button id="new">Hành trình mới</button>' : ''}</div>
+  show('title', `<div><h1>NOSTOS</h1><p style="font-size:calc(var(--u)*3.4)">The Road to Ithaca</p></div>
+  <div class="row"><button data-first id="go">${going ? `Continue: ${BOSSES[save.stage].name}` : 'Set Sail'}</button>${going ? '<button id="new">New Journey</button>' : ''}</div>
   <div>${keys()}</div>
   <div class="foes">${BOSSES.map((b, i) => `<button data-i="${i}" ${i <= save.reached ? '' : 'disabled'} class="${save.best[b.id] ? 'done' : ''}">${i <= save.reached ? b.name : '???'}${save.best[b.id] ? ' ' + clock(save.best[b.id]) : ''}</button>`).join('')}</div>`);
   on('#go', () => begin(true)); on('#new', () => { const { best, reached, clears, vol } = save; save = { ...fresh(), best, reached, clears, vol }; store(); begin(true); });
@@ -56,11 +56,11 @@ function begin(first: boolean) {
   const w = createWorld(def, mods(), (Math.random() * 1e9) | 0); w.b.wait = first ? 2.4 : 0.8; scene.setWorld(w); touch.root.hidden = !touch.active; scene.attract = false; scene.running = true; lagP = lagB = 1; flasks = '';
   E.name.textContent = def.name; E.title.textContent = def.title; audio.music(def.id, 1);
   if (first) say(def.name, `${def.title} · ${def.realm}<br>${def.intro}`, 2300);
-  if (i === 0) { hint.innerHTML = '<b>Lóe trắng</b>: đỡ, parry hoặc lăn &nbsp; <i>Lóe đỏ</i>: chỉ né được'; later(() => hint.classList.add('on'), first ? 2700 : 100); later(() => hint.classList.remove('on'), 9500); } else hint.classList.remove('on');
+  if (i === 0) { hint.innerHTML = '<b>White flash</b>: block, parry or roll &nbsp; <i>Red flash</i>: dodge only'; later(() => hint.classList.add('on'), first ? 2700 : 100); later(() => hint.classList.remove('on'), 9500); } else hint.classList.remove('on');
 }
 function pause() {
   if (mode !== 'fight' || world().over) return; mode = 'pause'; scene.running = false; clear();
-  show('', `<h2>Tạm dừng</h2>${keys()}<label>Âm lượng <input type="range" min="0" max="1" step="0.05" value="${save.vol}"></label><div class="row"><button data-first id="res">Tiếp tục</button><button id="re">Đánh lại</button><button id="quit">Về màn hình chính</button></div>`);
+  show('', `<h2>Paused</h2>${keys()}<label>Volume <input type="range" min="0" max="1" step="0.05" value="${save.vol}"></label><div class="row"><button data-first id="res">Resume</button><button id="re">Restart Fight</button><button id="quit">Main Menu</button></div>`);
   screen.querySelector('input')!.addEventListener('input', e => { save.vol = +(e.target as HTMLInputElement).value; audio.setVolume(save.vol); store(); });
   on('#res', resume); on('#re', () => begin(false)); on('#quit', title);
 }
@@ -68,31 +68,31 @@ function resume() { mode = 'fight'; screen.hidden = true; touch.root.hidden = !t
 
 function lost() {
   save.deaths++; if (practice < 0) save.time += world().time; store(); const left = Math.ceil(world().b.hp / world().b.def.hp * 100);
-  later(() => { mode = 'dead'; show('death', `<h2>NGƯƠI ĐÃ NGÃ XUỐNG</h2><p>${world().b.def.name} còn ${left}% máu</p><div class="row"><button data-first id="re">Đứng dậy</button><button id="quit">Về màn hình chính</button></div>`); on('#re', () => begin(false)); on('#quit', title); }, 1300);
+  later(() => { mode = 'dead'; show('death', `<h2>YOU HAVE FALLEN</h2><p>${world().b.def.name} had ${left}% health left</p><div class="row"><button data-first id="re">Rise Again</button><button id="quit">Main Menu</button></div>`); on('#re', () => begin(false)); on('#quit', title); }, 1300);
 }
 function won() {
   const def = world().b.def, t = world().time, old = save.best[def.id]; save.best[def.id] = old ? Math.min(old, t) : t; const isPractice = practice >= 0; if (!isPractice) save.time += t; const last = save.stage === BOSSES.length - 1;
   if (!isPractice && !last) { save.reached = Math.max(save.reached, save.stage + 1); } store();
-  later(() => say('CHIẾN THẮNG', def.outro, 2600), 900);
+  later(() => say('VICTORY', def.outro, 2600), 900);
   later(() => { if (isPractice) return title(); if (last) return ending(); boon(); }, 4200);
 }
 function boon() {
   mode = 'boon'; scene.running = false; const pool = BOONS.filter(b => !save.boons.includes(b.id)); const pick: Boon[] = []; while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  show('', `<h2>Chọn một ân huệ</h2><p>Tiếp theo: ${BOSSES[save.stage + 1].name}, ${BOSSES[save.stage + 1].realm}</p><div class="row">${pick.map((b, i) => `<button class="boon" data-id="${b.id}" ${i ? '' : 'data-first'}><b>${b.name}</b><span>${b.text}</span></button>`).join('')}</div>`);
+  show('', `<h2>Choose a Boon</h2><p>Next: ${BOSSES[save.stage + 1].name}, ${BOSSES[save.stage + 1].realm}</p><div class="row">${pick.map((b, i) => `<button class="boon" data-id="${b.id}" ${i ? '' : 'data-first'}><b>${b.name}</b><span>${b.text}</span></button>`).join('')}</div>`);
   on('.boon', b => { audio.play('pick'); save.boons.push(b.dataset.id!); save.stage++; store(); begin(true); });
 }
 function ending() {
   mode = 'end'; scene.running = false; const { deaths, time } = save; save = { ...fresh(), best: save.best, reached: BOSSES.length - 1, clears: save.clears + 1, vol: save.vol }; store(); audio.music('title');
-  show('', `<h1 style="font-size:10cqw">ITHACA</h1><p>Con chó già Argos vẫy đuôi lần cuối. Penelope hạ khung cửi xuống.</p><p>Ngã xuống ${deaths} lần · Chiến đấu ${clock(time)}</p><button data-first id="t">Về màn hình chính</button>`); on('#t', title);
+  show('', `<h1 style="font-size:calc(var(--u)*10)">ITHACA</h1><p>Old Argos wags his tail one last time. Penelope lays down her loom.</p><p>Deaths: ${deaths} · Time in battle: ${clock(time)}</p><button data-first id="t">Main Menu</button>`); on('#t', title);
 }
 /** Names what the boss just gained, so a new move is never a silent surprise. */
 function announce(n: Phase) {
   const got = world().b.def.attacks.filter(a => a.from === n), list = (up: boolean) => got.filter(a => !!a.up === up).map(a => a.name).join(', ');
-  say(`GIAI ĐOẠN ${['', 'I', 'II', 'III', 'IV'][n]}`, [list(false) && `Chiêu mới: ${list(false)}`, list(true) && `Nâng cấp: ${list(true)}`].filter(Boolean).join('<br>'), 2100);
+  say(`PHASE ${['', 'I', 'II', 'III', 'IV'][n]}`, [list(false) && `New: ${list(false)}`, list(true) && `Upgraded: ${list(true)}`].filter(Boolean).join('<br>'), 2100);
 }
 function event(e: Ev) {
   if (e.t === 'hurt') touch.buzz(45); else if (e.t === 'parry') touch.buzz([15, 25, 15]);
-  if (e.t === 'phase') announce(e.n); else if (e.t === 'stagger') say('', 'Choáng! Đánh ngay', 1100); else if (e.t === 'lose' || e.t === 'win') { cancel(); hint.classList.remove('on'); toast.classList.remove('on'); e.t === 'lose' ? lost() : won(); }
+  if (e.t === 'phase') announce(e.n); else if (e.t === 'stagger') say('', 'Staggered! Strike now', 1100); else if (e.t === 'lose' || e.t === 'win') { cancel(); hint.classList.remove('on'); toast.classList.remove('on'); e.t === 'lose' ? lost() : won(); }
 }
 function frame() {
   if (hud.hidden) return; const { p, b, mods: m } = world(); const h = p.hp / m.hp, bh = b.hp / b.def.hp; lagP = Math.max(h, lagP - 0.006); lagB = Math.max(bh, lagB - 0.004);
@@ -112,7 +112,7 @@ addEventListener('blur', pause); document.addEventListener('visibilitychange', (
 let held = new Set<number>(); setInterval(() => { const g = pad(); if (!g) return; const now = new Set(g.buttons.flatMap((b, i) => (b.pressed ? [i] : []))); const hit = (n: number) => now.has(n) && !held.has(n); if (hit(9)) mode === 'pause' ? resume() : pause(); if (!screen.hidden) { if (hit(15) || hit(13)) move(1); if (hit(14) || hit(12)) move(-1); if (hit(0)) (document.activeElement as HTMLElement)?.click?.(); } held = now; }, 33);
 
 // ---------------------------------------------------------------- boot
-await loadArt(); await document.fonts.load('20px VT323', 'Đường 0123'); listen(document.getElementById('stage')!); document.body.classList.toggle('touch', touch.active);
+await loadArt(); await document.fonts.load('20px VT323', 'Ithaca 0123'); listen(document.getElementById('stage')!); document.body.classList.toggle('touch', touch.active);
 touch.mount(pause, () => { document.body.classList.add('touch'); touch.root.hidden = mode !== 'fight'; if (mode === 'title') title(); }); addEventListener('pointerdown', audio.unlock); audio.setVolume(save.vol);
 scene.read = read; scene.onEvent = event; scene.onFrame = frame; scene.onReady = title;
 new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 640, height: 360, pixelArt: true, backgroundColor: '#0e0a10', banner: false, scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene });

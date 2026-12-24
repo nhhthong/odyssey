@@ -1,45 +1,101 @@
-# NOSTOS: Đường về Ithaca
+<div align="center">
 
-Game 2D pixel boss rush kiểu soul-like, chạy trên trình duyệt PC và điện thoại. Phaser 4, TypeScript, Vite.
+# NOSTOS: The Road to Ithaca
 
-Năm boss: Enyalios (Sparta khổng lồ), Polyphemus, Anubis, Thor, Poseidon. Mỗi boss mở màn với ít nhất 5 chiêu; mất mỗi 25% máu (75/50/25%) thì có chiêu mới hoặc chiêu cũ được nâng cấp. Thắng một boss thì chọn 1 trong 3 ân huệ.
+**A pixel-art soulslike boss rush. Five giants and gods stand between Odysseus and home.**
 
-## Chạy
+[![Deploy](https://github.com/nhhthong/odyssey/actions/workflows/pages.yml/badge.svg)](https://github.com/nhhthong/odyssey/actions/workflows/pages.yml)
+![Phaser 4](https://img.shields.io/badge/Phaser-4-8a4fff)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+
+### [▶ Play in your browser](https://nhhthong.github.io/odyssey/)
+
+Desktop and mobile. No install, no account.
+
+<img src="docs/screenshots/enyalios.png" alt="The hero faces Enyalios, a giant Spartan, as a wall of spears falls" width="860">
+
+</div>
+
+## Features
+
+- **Five boss fights** drawn from Greek, Egyptian and Norse myth, each with its own arena and music.
+- **Four phases per boss.** Every boss opens with at least five skills. At 75%, 50% and 25% health it gains a new skill or upgrades an old one, and the game names what changed.
+- **Readable, punishing combat.** Manage stamina, break poise, parry on time. A white flash can be blocked, parried or rolled; a red flash can only be dodged.
+- **Boons.** Each victory offers a choice of one from three blessings that last for the rest of the run.
+- **Everything is made by code.** Python scripts draw the sprites and arenas, and the browser synthesises music and sound effects.
+- **Plays anywhere.** Keyboard and mouse, gamepad, or multi-touch in landscape and portrait.
+
+| Phase changes | Boons |
+|:---:|:---:|
+| <img src="docs/screenshots/phase.png" alt="Phase III banner naming a new and an upgraded skill"> | <img src="docs/screenshots/boon.png" alt="Choosing one of three boons"> |
+
+## Bosses
+
+| | Boss | Opening skills | 75% | 50% | 25% |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/enyalios.png" alt="Enyalios" width="260"> | **Enyalios**<br>The Spartan Colossus<br>Greece · The Hot Gates | Heartpiercer, Spear Cleave, Twin Slash, Shield Bash, Skyfall | Triple Thrust, *Heartpiercer: Fire Wave* | Spear Rain, *Spear Cleave: Earthquake* | *Skyfall: Double Drop*, Phalanx of Death |
+| <img src="docs/screenshots/polyphemus.png" alt="Polyphemus" width="260"> | **Polyphemus**<br>The One-Eyed<br>Greece · Cave of the Cyclops | Club Smash, Club Sweep, Ground Stomp, Boulder Throw, Raging Charge | *Boulder Throw: Barrage*, Shackle Lash | Triple Smash, *Raging Charge: Turnabout* | Cave-In, *Ground Stomp: Aftershock* |
+| <img src="docs/screenshots/anubis.png" alt="Anubis" width="260"> | **Anubis**<br>The Weigher of Souls<br>Egypt · Temple of Sand | Blade Flurry, Sand Dash, Vanish, Summon Souls, Sand Spikes | *Summon Souls: Five Shades*, Cross Slash | Judgement, *Double Vanish* | *Sand Dash: Triple Shadow*, Hounds of Duat |
+| <img src="docs/screenshots/thor.png" alt="Thor" width="260"> | **Thor**<br>The Thunderer<br>The North · Peaks of Jötunheim | Hammer Throw, Thunder Slam, Hammer Spin, Thunderfall, Call Lightning | *Hammer Throw: Lightning Rod*, Thunderclap | Lightning Storm, *Thunder Combo* | *Hammer Spin: Gale*, Ragnarök |
+| <img src="docs/screenshots/poseidon.png" alt="Poseidon" width="260"> | **Poseidon**<br>The Earth-Shaker<br>The Last Sea · Sunken Temple | Twin Trident, Tidal Sweep, Raging Wave, Waterspout, Sea Bubbles, Flood Rush | Nine Pillars, *Waterspout: Twins* | Maelstrom, *Wrath of the Sea* | *Raging Wave: Three Swells*, Trident Rain |
+
+*Italics mark an upgrade that replaces an earlier skill.*
+
+## Controls
+
+| Action | Keyboard and mouse | Touch |
+|---|---|---|
+| Move | `A` `D` | Drag on the left half |
+| Spear combo | `J` or left click | Attack |
+| Heavy attack | `K` or right click | Heavy |
+| Dodge roll | `L` or `Shift` | Roll |
+| Block, or parry with good timing | `I`, `S` or middle click | Shield |
+| Jump | `W` or `Space` | Jump |
+| Drink nectar | `E` | Flask |
+| Pause | `Esc` or `P` | Pause |
+| Mute | `M` | |
+
+Standard gamepads also work.
+
+<div align="center"><img src="docs/screenshots/mobile.png" alt="Touch controls on a phone in landscape" width="720"></div>
+
+## Getting started
+
+Requires Node.js 24 (also tested on 22.24).
 
 ```bash
+git clone https://github.com/nhhthong/odyssey.git
+cd odyssey
 npm install
-npm run dev       # phát triển
-npm run build     # ra một file duy nhất: dist/index.html, mở trực tiếp không cần server
-npm test          # luật chiến đấu
-npm run balance   # bot đánh thử, in tỉ lệ thắng từng boss
-npm run art       # vẽ lại art (Python 3, numpy, scipy, Pillow)
+npm run dev
 ```
 
-## Điều khiển
-
-| Phím | Hành động |
+| Command | What it does |
 |---|---|
-| A D | Di chuyển |
-| W / Space | Nhảy |
-| J / chuột trái | Đâm giáo, chuỗi 3 đòn |
-| K / chuột phải | Đòn nặng |
-| L / Shift | Lăn né (có khung bất tử) |
-| I / S / chuột giữa | Giơ khiên; giơ đúng lúc là parry |
-| E | Uống nectar |
-| Esc, M | Tạm dừng, tắt tiếng |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build one self-contained `dist/index.html` that opens straight from disk |
+| `npm test` | Test the combat rules |
+| `npm run balance` | Let bots of varying skill fight every boss and print win rates |
+| `npm run art` | Redraw all sprites and arenas (Python 3 with NumPy, SciPy and Pillow) |
 
-Điện thoại: kéo ở nửa trái màn hình để đi, nút bấm bên phải; chơi được cả ngang lẫn dọc. Tay cầm chuẩn cũng dùng được. Lóe trắng: đỡ, parry hoặc lăn. Lóe đỏ: chỉ né được.
+## Project structure
 
-## GitHub Pages
+```
+art/          Python scripts that draw every sprite and background
+src/sim/      Combat rules in plain TypeScript, with no Phaser dependency
+src/view/     Rendering, poses and synthesised audio
+src/art/      Generated sprites, frame data and joint positions
+src/input.ts  Keyboard, mouse and gamepad
+src/touch.ts  Touch controls
+tests/        Rule tests, bot player and balance report
+```
 
-`.github/workflows/pages.yml` chạy test, build và đưa `dist` lên Pages mỗi lần push vào `main`. Bật một lần: Settings → Pages → Source: **GitHub Actions**.
+The simulation runs in fixed 1/60-second steps and sends events to the view, so the same rules drive the game, the tests and the balance bots. Bosses and skills are data: to add or tune one, start in [`src/sim/bosses.ts`](src/sim/bosses.ts).
 
-## Cấu trúc
+## Deployment
 
-- `src/sim/`: luật chơi thuần TypeScript, không phụ thuộc Phaser. `bosses.ts` chứa toàn bộ đòn đánh dưới dạng dữ liệu; thêm boss bắt đầu từ đây.
-- `src/view/`: vẽ, tư thế (`pose.ts`), âm thanh tổng hợp (`audio.ts`).
-- `src/touch.ts`: điều khiển cảm ứng.
-- `art/`: script Python vẽ toàn bộ sprite và nền; không đọc ảnh nào. Nhân vật chính là lưới ký tự trong `hero.py`, dựa theo thiết kế gốc.
-- `tests/`: test luật chơi và bot cân bằng.
+Every push to `main` runs the tests, builds the game and publishes it to GitHub Pages through [`pages.yml`](.github/workflows/pages.yml).
 
-Font VT323 dùng giấy phép SIL OFL.
+## Credits
+
+Built with [Phaser](https://phaser.io), [Vite](https://vite.dev) and [TypeScript](https://www.typescriptlang.org). Typeface: [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, SIL Open Font License 1.1.
