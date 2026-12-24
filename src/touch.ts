@@ -18,6 +18,8 @@ export const root = document.createElement('div'); root.id = 'touch'; root.hidde
 root.innerHTML = `<div class="zone"><div class="stick"><i></i></div></div>${NAMES.map(([b, t]) => `<div class="tb ${b}" role="button" aria-label="${t}">${icon(b)}<span>${t}</span></div>`).join('')}<div class="tb pause" role="button" aria-label="Pause">${icon('pause')}</div>`;
 export let active = matchMedia('(pointer: coarse)').matches;
 const flasks = root.querySelector('.heal span')!; export const setFlasks = (n: number) => { flasks.textContent = `×${n}`; root.querySelector('.heal')!.classList.toggle('off', n === 0); };
+/** Swap the button icons for another art style. */
+export const setIcons = (m: Record<string, string>) => { for (const [k, v] of Object.entries(m)) root.querySelector(`.tb.${k} svg`)!.outerHTML = v; };
 export const buzz = (ms: number | number[]) => { if (active) navigator.vibrate?.(ms); };
 
 export function mount(onPause: () => void, onActive: () => void) {

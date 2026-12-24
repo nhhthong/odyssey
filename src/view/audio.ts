@@ -12,16 +12,18 @@ const apply = () => { if (ac) master.gain.setTargetAtTime(muted ? 0 : volume * v
 export const setVolume = (v: number) => { volume = v; apply(); };
 export const toggleMute = () => { muted = !muted; apply(); return muted; };
 
-function tone(f0: number, f1: number, dur: number, vol: number, type: OscillatorType = 'sine', at = 0, bus = sfxBus) {
+export const bus = () => (ac ? { ac, mus: musBus } : null);
+export function tone(f0: number, f1: number, dur: number, vol: number, type: OscillatorType = 'sine', at = 0, bus = sfxBus) {
   const t = ac!.currentTime + at, o = ac!.createOscillator(), g = ac!.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.02);
 }
-function noise(dur: number, vol: number, f0: number, f1: number, type: BiquadFilterType = 'bandpass', at = 0, q = 0.8, bus = sfxBus) {
+export function noise(dur: number, vol: number, f0: number, f1: number, type: BiquadFilterType = 'bandpass', at = 0, q = 0.8, bus = sfxBus) {
   const t = ac!.currentTime + at, s = ac!.createBufferSource(), f = ac!.createBiquadFilter(), g = ac!.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = type; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   s.connect(f).connect(g).connect(bus); s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.02);
 }
-const S: Record<string, () => void> = {
+/** Sound effects by name. A view may replace entries. */
+export const sounds: Record<string, () => void> = {
   swing: () => noise(0.13, 0.22, 900, 3200), charge: () => { tone(110, 330, 0.4, 0.09, 'sawtooth'); noise(0.4, 0.06, 300, 1500); }, roll: () => noise(0.24, 0.26, 700, 240), jump: () => noise(0.12, 0.14, 500, 1400), land: () => noise(0.09, 0.2, 260, 90, 'lowpass'),
   drink: () => [0, 0.14, 0.28].forEach(a => tone(300 + a * 500, 520 + a * 500, 0.1, 0.1, 'sine', a)), heal: () => [523, 659, 784].forEach((f, i) => tone(f, f, 0.5, 0.09, 'triangle', i * 0.06)),
   hit: () => { noise(0.09, 0.4, 2400, 500); tone(210, 70, 0.12, 0.4, 'triangle'); }, heavy: () => { noise(0.2, 0.5, 1800, 200); tone(170, 40, 0.28, 0.6); }, crit: () => tone(1250, 620, 0.22, 0.14, 'square'),
@@ -32,7 +34,7 @@ const S: Record<string, () => void> = {
   haz_bolt: () => { noise(0.35, 0.6, 5200, 180, 'lowpass'); tone(90, 30, 0.35, 0.4); }, haz_spout: () => noise(0.45, 0.45, 300, 1500), haz_sand: () => noise(0.25, 0.28, 1400, 300), haz_spear: () => noise(0.3, 0.18, 2200, 700), haz_soul: () => tone(420, 800, 0.3, 0.09, 'triangle'), haz_boulder: () => noise(0.3, 0.12, 220, 100, 'lowpass'), haz_bubble: () => tone(320, 700, 0.16, 0.09), catch: () => { tone(330, 240, 0.12, 0.25, 'square'); },
   lose: () => { [220, 207, 174, 146].forEach((f, i) => tone(f, f * 0.98, 1.6, 0.16, 'triangle', i * 0.32)); tone(55, 36, 2.4, 0.4); }, win: () => { [293, 440, 587, 740, 880].forEach((f, i) => tone(f, f, 1.7 - i * 0.18, 0.15, 'triangle', 0.4 + i * 0.13)); }, ui: () => tone(660, 880, 0.07, 0.08, 'triangle'), pick: () => [440, 660, 880].forEach((f, i) => tone(f, f, 0.35, 0.1, 'triangle', i * 0.07)),
 };
-export const play = (id: string) => { if (ac && !muted) S[id]?.(); };
+export const play = (id: string) => { if (ac && !muted) sounds[id]?.(); };
 
 // ------------------------------------------------ music: look-ahead step sequencer
 interface Song { root: number; bpm: number; scale: number[]; lead: (number | null)[]; bass: number[]; kick: string; snare: string }

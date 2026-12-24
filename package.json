@@ -9,9 +9,13 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts",
     "balance": "node tests/balance.ts",
-    "art": "python3 art/build.py"
+    "art": "python3 art/build.py",
+    "dev:toon": "vite --mode toon",
+    "build:toon": "tsc --noEmit && vite build --mode toon",
+    "art:toon": "python3 art/toon.py"
   },
   "dependencies": {
+    "@fontsource/ranchers": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
     "phaser": "^4.3.0"
   },

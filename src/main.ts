@@ -1,4 +1,3 @@
-import Phaser from 'phaser';
 import './style.css';
 import { BOONS, BOSSES } from './sim/bosses.ts';
 import type { Boon } from './sim/bosses.ts';
@@ -6,15 +5,15 @@ import { createWorld } from './sim/world.ts';
 import type { Phase } from './sim/types.ts';
 import { baseMods } from './sim/types.ts';
 import type { Ev, World } from './sim/types.ts';
-import { loadArt } from './view/art.ts';
-import { Fight, PX } from './view/scene.ts';
+// vite.config.ts swaps this module for src/toon in the cartoon build.
+import { FONT, Fight, ICONS, ONLY, loadArt, music, start } from './view/index.ts';
 import { clear, listen, pad, read } from './input.ts';
 import * as touch from './touch.ts';
 import * as audio from './view/audio.ts';
 
 // ---------------------------------------------------------------- save
 interface Save { v: 1; stage: number; boons: string[]; deaths: number; time: number; best: Record<string, number>; reached: number; clears: number; vol: number }
-const KEY = 'nostos.save'; const fresh = (): Save => ({ v: 1, stage: 0, boons: [], deaths: 0, time: 0, best: {}, reached: 0, clears: 0, vol: 0.7 });
+const KEY = ONLY === null ? 'nostos.save' : 'nostos.trial'; const fresh = (): Save => ({ v: 1, stage: 0, boons: [], deaths: 0, time: 0, best: {}, reached: 0, clears: 0, vol: 0.7 });
 let save = fresh();
 try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s?.v === 1) save = { ...save, ...s }; } catch { /* storage blocked: play without saving */ }
 save.stage = Math.min(BOSSES.length - 1, Math.max(0, save.stage | 0)); save.boons = save.boons.filter(id => BOONS.some(b => b.id === id));
@@ -42,8 +41,8 @@ const keys = () => touch.active ? `<div class="keys"><b>Left half</b><span>drag 
 
 function title() {
   cancel(); mode = 'title'; practice = -1; hud.hidden = true; hint.classList.remove('on'); toast.classList.remove('on'); scene.running = false; scene.attract = true;
-  scene.setWorld(createWorld(BOSSES[save.stage], mods())); world().p.x = 270; world().b.x = 590; audio.music('title');
-  const going = save.stage > 0 || save.deaths > 0;
+  if (ONLY !== null) practice = ONLY; scene.setWorld(createWorld(BOSSES[ONLY ?? save.stage], mods())); world().p.x = 270; world().b.x = 590; music('title');
+  const going = ONLY === null && (save.stage > 0 || save.deaths > 0);
   show('title', `<div><h1>NOSTOS</h1><p style="font-size:calc(var(--u)*3.4)">The Road to Ithaca</p></div>
   <div class="row"><button data-first id="go">${going ? `Continue: ${BOSSES[save.stage].name}` : 'Set Sail'}</button>${going ? '<button id="new">New Journey</button>' : ''}</div>
   <div>${keys()}</div>
@@ -54,9 +53,9 @@ function title() {
 function begin(first: boolean) {
   cancel(); audio.unlock(); clear(); void touch.immersive(); const i = practice >= 0 ? practice : save.stage, def = BOSSES[i]; mode = 'fight'; screen.hidden = true; hud.hidden = false; toast.classList.remove('on'); (document.activeElement as HTMLElement)?.blur();
   const w = createWorld(def, mods(), (Math.random() * 1e9) | 0); w.b.wait = first ? 2.4 : 0.8; scene.setWorld(w); touch.root.hidden = !touch.active; scene.attract = false; scene.running = true; lagP = lagB = 1; flasks = '';
-  E.name.textContent = def.name; E.title.textContent = def.title; audio.music(def.id, 1);
+  E.name.textContent = def.name; E.title.textContent = def.title; music(def.id, 1);
   if (first) say(def.name, `${def.title} · ${def.realm}<br>${def.intro}`, 2300);
-  if (i === 0) { hint.innerHTML = '<b>White flash</b>: block, parry or roll &nbsp; <i>Red flash</i>: dodge only'; later(() => hint.classList.add('on'), first ? 2700 : 100); later(() => hint.classList.remove('on'), 9500); } else hint.classList.remove('on');
+  if (i === 0 || ONLY !== null) { hint.innerHTML = '<b>White flash</b>: block, parry or roll &nbsp; <i>Red flash</i>: dodge only'; later(() => hint.classList.add('on'), first ? 2700 : 100); later(() => hint.classList.remove('on'), 9500); } else hint.classList.remove('on');
 }
 function pause() {
   if (mode !== 'fight' || world().over) return; mode = 'pause'; scene.running = false; clear();
@@ -82,7 +81,7 @@ function boon() {
   on('.boon', b => { audio.play('pick'); save.boons.push(b.dataset.id!); save.stage++; store(); begin(true); });
 }
 function ending() {
-  mode = 'end'; scene.running = false; const { deaths, time } = save; save = { ...fresh(), best: save.best, reached: BOSSES.length - 1, clears: save.clears + 1, vol: save.vol }; store(); audio.music('title');
+  mode = 'end'; scene.running = false; const { deaths, time } = save; save = { ...fresh(), best: save.best, reached: BOSSES.length - 1, clears: save.clears + 1, vol: save.vol }; store(); music('title');
   show('', `<h1 style="font-size:calc(var(--u)*10)">ITHACA</h1><p>Old Argos wags his tail one last time. Penelope lays down her loom.</p><p>Deaths: ${deaths} · Time in battle: ${clock(time)}</p><button data-first id="t">Main Menu</button>`); on('#t', title);
 }
 /** Names what the boss just gained, so a new move is never a silent surprise. */
@@ -112,8 +111,8 @@ addEventListener('blur', pause); document.addEventListener('visibilitychange', (
 let held = new Set<number>(); setInterval(() => { const g = pad(); if (!g) return; const now = new Set(g.buttons.flatMap((b, i) => (b.pressed ? [i] : []))); const hit = (n: number) => now.has(n) && !held.has(n); if (hit(9)) mode === 'pause' ? resume() : pause(); if (!screen.hidden) { if (hit(15) || hit(13)) move(1); if (hit(14) || hit(12)) move(-1); if (hit(0)) (document.activeElement as HTMLElement)?.click?.(); } held = now; }, 33);
 
 // ---------------------------------------------------------------- boot
-await loadArt(); await document.fonts.load('20px VT323', 'Ithaca 0123'); listen(document.getElementById('stage')!); document.body.classList.toggle('touch', touch.active);
+await loadArt(); await document.fonts.load(`20px ${FONT}`, 'Ithaca 0123'); listen(document.getElementById('stage')!); if (ICONS) touch.setIcons(ICONS); document.body.classList.toggle('touch', touch.active);
 touch.mount(pause, () => { document.body.classList.add('touch'); touch.root.hidden = mode !== 'fight'; if (mode === 'title') title(); }); addEventListener('pointerdown', audio.unlock); audio.setVolume(save.vol);
 scene.read = read; scene.onEvent = event; scene.onFrame = frame; scene.onReady = title;
-new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 640 * PX, height: 360 * PX, pixelArt: true, backgroundColor: '#0e0a10', banner: false, scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene });
+start(scene);
 if (location.hash === '#test') Object.assign(window, { __nostos: { scene, get save() { return save; }, set stage(i: number) { save.stage = save.reached = i; title(); }, get mode() { return mode; } } });
