@@ -14,8 +14,11 @@ interface Seg { ax: number; ay: number; bx: number; by: number; life: number }
 /** Whole-figure transform: feet position, facing, spin around a pivot, squash. */
 interface Root { x: number; y: number; face: number; rot: number; py: number; sx: number; sy: number }
 const ease = (k: number) => 1 - (1 - clamp(k, 0, 1)) ** 3;
-const HAZ_FRAME: Record<string, string> = { shock: 'x_shock', wave: 'x_wave', spout: 'x_spout', bolt: 'x_bolt', sand: 'x_sand', boulder: 'x_boulder', soul: 'x_soul', bubble: 'x_bubble', spear: 'sp_weapon', hammer: 'th_weapon' };
-const HAZ_COL: Record<string, number> = { sand: 0xffd070, bolt: 0x9ff4ff, spout: 0x6cc8d8, boulder: 0xff7a4a, spear: 0xff5a3a };
+const HAZ_FRAME: Record<string, string> = { shock: 'x_shock', wave: 'x_wave', spout: 'x_spout', bolt: 'x_bolt', sand: 'x_sand', boulder: 'x_boulder', soul: 'x_soul', bubble: 'x_bubble', spear: 'sp_weapon', hammer: 'th_weapon_r', trident: 'po_weapon_r', flame: 'x_flame', crescent: 'x_crescent', ghost: 'x_ghost' };
+const HAZ_COL: Record<string, number> = { sand: 0xffd070, bolt: 0x9ff4ff, spout: 0x6cc8d8, boulder: 0xff7a4a, spear: 0xff5a3a, trident: 0x3ce6f0, ghost: 0x4ff0e0 };
+/** Draw order, far to near. */
+const ORDER = ['cape', 'armB', 'foreB', 'shield', 'legs', 'thighB', 'shinB', 'thighF', 'shinF', 'torso', 'head', 'weapon', 'armF', 'foreF'];
+const AURA: Record<string, number[]> = { sp: [0xffb04a, 0xff601e], cy: [0xffa07a, 0xdc2828], an: [0xe6fffa, 0x28dcd2], th: [0xffffff, 0x5ac8ff], po: [0xebffff, 0x3ce6f0] };
 
 export class Fight extends Phaser.Scene {
   world: World | null = null; running = false; attract = true;
@@ -30,7 +33,7 @@ export class Fight extends Phaser.Scene {
     registerArt(this.textures);
     this.under = this.add.graphics().setDepth(5); this.over = this.add.graphics().setDepth(40);
     this.star = this.part('x_glint', 45).setVisible(false); this.veil = this.add.rectangle(0, 0, W, H, 0xffffff, 0).setOrigin(0).setScrollFactor(0).setDepth(60);
-    ['h_legL', 'h_legR', 'h_body', 'h_shield', 'h_spear', 'h_hand'].forEach((n, i) => { this.hero[n] = this.part(n, 30 + i); });
+    ['h_cape', 'h_plume', 'h_legL', 'h_legR', 'h_body', 'h_shield', 'h_spear', 'h_hand'].forEach((n, i) => { this.hero[n] = this.part(n === 'h_cape' || n === 'h_plume' ? n + 0 : n, 30 + i); });
     this.onReady();
   }
   private part(n: string, depth: number): Img { const [px, py] = pivot(n); return this.add.image(0, 0, 'parts', n).setOrigin(px, py).setDepth(depth); }
@@ -42,7 +45,7 @@ export class Fight extends Phaser.Scene {
     if (this.bossId !== id) {
       this.bossId = id; Object.values(this.boss).forEach(i => i.destroy()); this.boss = {}; this.bg.forEach(i => i.destroy());
       this.bg = [this.add.image(0, 0, id + '_far').setOrigin(0).setScrollFactor(0.35, 1).setDepth(0), this.add.image(0, 0, id + '_near').setOrigin(0).setScrollFactor(0.7, 1).setDepth(1), this.add.image(0, GROUND, id + '_ground').setOrigin(0).setDepth(2)];
-      Object.keys(rigOf(id)).forEach((n, i) => { this.boss[n] = this.part(`${id}_${n}`, 10 + i); });
+      ORDER.forEach((n, i) => { const f = `${id}_${n}` + (n === 'cape' || n === 'legs' ? '0' : ''); if (this.textures.getFrame('parts', f)?.name === f) this.boss[n] = this.part(f, 10 + i); });
     }
   }
 
@@ -70,7 +73,7 @@ export class Fight extends Phaser.Scene {
       case 'poof': this.burst(e.x, e.y, 14, [0xe0d4b8, 0x9a8c78, 0x5a5260], 120); break;
       case 'glint': this.glint = 0; this.glintRed = e.red; if (e.red) this.redT = 0.35; play(e.red ? 'glintR' : 'glintW'); break;
       case 'shake': this.trauma = Math.min(1, this.trauma + e.v); break;
-      case 'phase': this.flash(0xffffff, 0.5); music(b.def.id, 2); break;
+      case 'phase': this.flash(AURA[b.def.id][0], 0.45); music(b.def.id, e.n); for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.283; this.bit(b.x, -b.def.h * 0.5, Math.cos(a) * 260, Math.sin(a) * 200, 0, 0.55, AURA[b.def.id][i % 2], 1.6); } break;
       case 'stagger': play('stagger'); this.flash(0xfff2c0, 0.25); break;
       case 'heal': play('heal'); for (let i = 0; i < 12; i++) this.bit(w.p.x + (Math.random() - 0.5) * 30, w.p.y - Math.random() * 40, 0, -50 - Math.random() * 40, 0, 0.7, i % 2 ? 0xfcc758 : 0x9fe08a); break;
       case 'win': play('win'); this.slow = 0.18; this.flash(0xffffff, 0.8); for (let i = 0; i < 60; i++) this.bit(b.x + (Math.random() - 0.5) * b.def.w, -Math.random() * b.def.h, (Math.random() - 0.5) * 160, -60 - Math.random() * 190, 260, 1.4, [0xfcc758, 0xffffff, 0xe8603a][i % 3]); music(null); break;
@@ -89,6 +92,8 @@ export class Fight extends Phaser.Scene {
     this.bits = this.bits.filter(b => { b.life -= dt; b.vy += b.g * dt; b.img.x += b.vx * dt; b.img.y += b.vy * dt; if (b.g > 0 && b.img.y > GROUND) { b.img.y = GROUND; b.vy *= -0.3; b.vx *= 0.6; } b.img.setAlpha(Math.min(1, b.life / b.max * 2)); if (b.life > 0) return true; b.img.destroy(); return false; });
     this.nums = this.nums.filter(n => { n.life -= dt; n.t.y -= dt * 34; n.t.setAlpha(Math.min(1, n.life * 3)); if (n.life > 0) return true; n.t.destroy(); return false; });
     this.segs = this.segs.filter(s => (s.life -= dt) > 0);
+    // The angrier the boss, the more its body burns.
+    const b = this.world!.b; if (b.phase > 1 && b.state !== 'dead' && !b.hidden && Math.random() < dt * 14 * (b.phase - 1)) this.bit(b.x + (Math.random() - 0.5) * b.def.w * 1.3, b.y - Math.random() * b.def.h, (Math.random() - 0.5) * 20, -40 - Math.random() * 50, 0, 0.7, AURA[b.def.id][Math.random() < 0.5 ? 0 : 1], 0.8);
     // Weather sets the realm: embers, drips, sand, snow, rain.
     this.weather += dt; const gap = { sp: 0.12, cy: 0.35, an: 0.07, th: 0.05, po: 0.025 }[this.bossId] ?? 1;
     while (this.weather > gap) { this.weather -= gap; const x = this.camX + Math.random() * (W + 80) - 40;
@@ -117,27 +122,33 @@ export class Fight extends Phaser.Scene {
   private drawBoss(w: World) {
     const b = w.b, id = b.def.id, rig = rigOf(id), pk = b.pose + b.step + b.state; if (pk !== this.poseKey) { this.poseKey = pk; this.from = this.cur; }
     const strike = !!b.attack?.steps[b.step]?.hits; const k = ease(b.poseT / (strike ? Math.min(0.07, b.poseDur) : Math.max(0.12, b.poseDur * 0.72)));
-    const breathe = Math.sin(this.clock * 2.3), walk = b.state === 'think' && b.walk ? Math.sin(this.clock * 7.5) : 0; const c = (this.cur = lerpPose(this.from, poseFor(id, b.pose), k));
+    const breathe = Math.sin(this.clock * (1.9 + b.phase * 0.5)), walk = b.state === 'think' && b.walk ? Math.sin(this.clock * 7.5) : 0; const c = (this.cur = lerpPose(this.from, poseFor(id, b.pose), k));
     const windup = b.state === 'attack' && !strike && b.attack!.steps[b.step].track ? Math.sin(this.clock * 60) * (b.poseT / b.poseDur > 0.75 ? 1 : 0) : 0;
     const dead = b.state === 'dead' ? Math.min(1, b.t * 1.1) : 0; const r: Root = { x: b.x + windup, y: b.y, face: b.face, rot: 0, py: 0, sx: 1, sy: 1 };
     const dy = c.dy + breathe * 1.2 + Math.abs(walk) * -2 + dead * 20, lean = c.lean - dead * 26, hip = rig.torso;
-    const up = (j: number[], extra = 0) => { const a = lean * RAD, x = j[0] - hip[0], y = j[1] - hip[1]; return [hip[0] + x * Math.cos(a) - y * Math.sin(a), hip[1] + x * Math.sin(a) + y * Math.cos(a) + dy + extra] as const; };
-    for (const n of Object.keys(rig)) {
-      const i = this.boss[n]; const j = rig[n];
-      if (n === 'legB' || n === 'legF') { const s = n === 'legF' ? 1 : -1; this.place(i, r, j[0] + (dy > 4 ? s * -3 : 0), j[1] + Math.min(dy, 5) * 0.5, id === 'po' ? walk * 3 : walk * 16 * s); }
-      else if (n === 'torso') this.place(i, r, j[0], j[1] + dy, lean);
-      else if (n === 'cape') { const [x, y] = up(j); this.place(i, r, x, y, lean * 0.4 - 3 + breathe * 2 - Math.abs(walk) * 5 - (b.attack?.steps[b.step]?.move ? 18 : 0)); }
-      else if (n === 'head') { const [x, y] = up(j, breathe * 0.6); this.place(i, r, x, y, lean * 0.5 + c.head); }
-      else if (n === 'armB') { const [x, y] = up(j); this.place(i, r, x, y, c.armB + lean * 0.5 + breathe * 2); }
-      else if (n === 'armF') { const [x, y] = up(j); this.place(i, r, x, y, c.arm + breathe * 2); }
+    const up = (j: readonly number[], extra = 0) => { const a = lean * RAD, x = j[0] - hip[0], y = j[1] - hip[1]; return [hip[0] + x * Math.cos(a) - y * Math.sin(a), hip[1] + x * Math.sin(a) + y * Math.cos(a) + dy + extra] as const; };
+    const parts = this.boss, wob = Math.floor(this.clock * 7) % 4, look = (n: string, from: number) => { const f = `${id}_${n}${b.phase >= from ? '_r' : ''}`; if (parts[n].frame.name !== f) parts[n].setFrame(f, true, false); };
+    look('weapon', 2); look('torso', 3); look('head', 4);
+    if (rig.cape) { const [x, y] = up(rig.cape); parts.cape.setFrame(`${id}_cape${wob}`, true, false); this.place(parts.cape, r, x, y, lean * 0.4 - 2 + breathe - Math.abs(walk) * 5 - (b.attack?.steps[b.step]?.move ? 20 : 0)); }
+    if (rig.legs) { parts.legs.setFrame(`${id}_legs${wob}`, true, false); this.place(parts.legs, r, rig.legs[0], rig.legs[1] + dy * 0.6, walk * 3); }
+    else if (rig.hip) {
+      // Feet stay planted; two-bone IK finds the knees, so crouches and strides bend the legs.
+      const T = rig.thigh!, S = rig.shin!, stride = this.clock * 7.5, air = b.y < -4, spread = strike || dy > 7 ? 9 : 0;
+      for (const [q, m] of [['F', -1], ['B', 1]] as const) {
+        const hx = m * rig.hip[0], hy = rig.hip[1] + Math.min(dy, 22), ph = stride + (m > 0 ? Math.PI : 0); let fx = hx + m * spread * (m < 0 ? 1.5 : 1), fy = 0; if (walk) { fx += Math.cos(ph) * 13; fy = -Math.max(0, Math.sin(ph)) * 9; } if (air) { fx = hx + 7 + m * 3; fy = -13; } else if (!walk) fy = -Math.abs(fx - hx) * 0.35;
+        const vx = fx - hx, vy = fy - hy, d = clamp(Math.hypot(vx, vy), 8, T + S - 0.2), base = Math.atan2(-vx, vy), c1 = Math.acos(clamp((T * T + d * d - S * S) / (2 * T * d), -1, 1)), th = base + c1, kx = hx - Math.sin(th) * T, ky = hy + Math.cos(th) * T, sh = Math.atan2(kx - fx, fy - ky);
+        this.place(parts['thigh' + q], r, hx, hy, th / RAD); this.place(parts['shin' + q], r, kx, ky, sh / RAD);
+      }
     }
-    // The weapon follows the hand at the end of the front arm.
-    const [sx, sy] = up(rig.armF), len = { sp: 42, cy: 54, an: 45, th: 45, po: 47 }[id]!, a = (c.arm + 6) * RAD; const hx = sx - Math.sin(a) * len, hy = sy + Math.cos(a) * len; const wl = { sp: 90, cy: 94, an: 82, th: 56, po: 94 }[id]!;
-    this.place(this.boss.weapon, r, hx, hy, c.wep); if (!b.armed) this.boss.weapon.setVisible(false);
+    this.place(parts.torso, r, rig.torso[0], rig.torso[1] + dy, lean); { const [x, y] = up(rig.head, breathe * 0.6); this.place(parts.head, r, x, y, lean * 0.5 + c.head); }
+    const arm = (q: string, j: number[], a1: number, bend: number) => { const [x, y] = up(j), A = a1 * RAD, B = (a1 + bend) * RAD, ex = x - Math.sin(A) * rig.up, ey = y + Math.cos(A) * rig.up; this.place(parts['arm' + q], r, x, y, a1); this.place(parts['fore' + q], r, ex, ey, a1 + bend); return [ex - Math.sin(B) * rig.fore, ey + Math.cos(B) * rig.fore] as const; };
+    const [bx, by] = arm('B', rig.armB, c.armB + lean * 0.4 + breathe * 2 + walk * 6, c.elbB); if (parts.shield) this.place(parts.shield, r, bx, by, lean * 0.5);
+    const [hx, hy] = arm('F', rig.armF, c.arm + breathe * 2 - walk * 6, c.elb), wl = rig.wl; this.place(parts.weapon, r, hx, hy, c.wep); if (!b.armed) parts.weapon.setVisible(false);
     if (strike && b.armed && k < 1.01 && b.t < 0.2) this.trail(r, hx, hy, c.wep, wl * 0.45, wl);
+    // Polyphemus's broken shackle: iron links from the empty hand out to the edge of the hitbox.
+    if (c.armB > 50 && b.attack?.id === 'chain') { const h0 = this.world2(r, bx, by), out = strike ? clamp(b.t / 0.07, 0, 1) : clamp(1 - b.t / 0.3, 0, 1), end = b.x + b.face * 170, n = Math.floor((Math.abs(end - h0.x) * out) / 8); for (let i = 0; i <= n; i++) { const x = Math.round(h0.x + b.face * i * 8), y = Math.round(h0.y + (-26 + GROUND - h0.y) * Math.min(1, (i * 8) / Math.abs(end - h0.x)) + Math.sin(i * 0.9 + this.clock * 30) * 2), big = i === n ? 7 : i % 2 ? 4 : 3; this.over.fillStyle(0x0e0a10, 1); this.over.fillRect(x - big - 1, y - big + 1, big * 2 + 2, big * 2 - 2); this.over.fillStyle(i === n ? 0xcadce6 : 0x93a8c0, 1); this.over.fillRect(x - big, y - big + 2, big * 2, big * 2 - 4); this.over.fillStyle(0x3a4260, 1); this.over.fillRect(x - 1, y - 1, 3, 2); } }
     const hide = b.hidden; for (const i of Object.values(this.boss)) { i.setAlpha(hide ? 0 : b.state === 'dead' ? clamp(2.6 - b.t, 0, 1) : 1); }
     const red = this.redT > 0 && Math.floor(this.redT * 24) % 2 === 0; this.tint(this.boss, this.flashB > 0 || red, red ? 0xff4030 : 0xffffff);
-    if (!red && this.flashB <= 0 && b.phase === 2 && b.state !== 'dead') for (const i of Object.values(this.boss)) i.setTint(Math.sin(this.clock * 5) > 0 ? 0xffe0d4 : 0xffd0c0).setTintMode(Phaser.TintModes.MULTIPLY);
     const tip = this.world2(r, hx + Math.sin(c.wep * RAD) * wl, hy - Math.cos(c.wep * RAD) * wl); this.star.setVisible(this.glint < 0.32 && !hide);
     if (this.glint < 0.32) { const s = Math.sin((this.glint / 0.32) * Math.PI) * 2.6; this.star.setPosition(tip.x, clamp(tip.y, 24, 290)).setScale(s).setRotation(this.glint * 5).setTint(this.glintRed ? 0xff3a28 : 0xffffff).setTintMode(Phaser.TintModes.FILL); }
     if (b.state === 'stagger') for (let i = 0; i < 3; i++) { const q = this.clock * 4 + i * 2.1; this.over.fillStyle(0xfcc758, 1); this.over.fillRect(Math.round(b.x + Math.cos(q) * 26 + b.face * 30), Math.round(GROUND - b.def.h + 14 + Math.sin(q) * 6), 4, 4); }
@@ -159,7 +170,8 @@ export class Fight extends Phaser.Scene {
     else if (p.state === 'hurt' || p.state === 'broken') { tilt = 16; sp = [-14, -20, 24]; sh = [14, -8, 20]; if (p.state === 'broken') { tilt = -12; bob = 4; sp = [-14, -8, -70]; } }
     else if (p.state === 'heal') { tilt = 8 * Math.sin(Math.min(1, p.t * 2.4) * Math.PI / 2); bob = 2; sp = [4, -14, 10]; }
     else if (p.state === 'dead') { r.rot = 88 * ease(p.t / 0.6); r.py = -4; r.y += 6 * ease(p.t / 0.6); sp = [-20, -4, -60]; sh = [16, -6, 40]; }
-    const t = tilt * RAD, lean = (x: number, y: number) => [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t) + bob] as const;
+    const wob = Math.floor(this.clock * (p.vx ? 11 : 6)) % 4, t = tilt * RAD, lean = (x: number, y: number) => [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t) + bob] as const;
+    const cp = lean(5, -22), pl = lean(-2, -43); h.h_cape.setFrame(`h_cape${wob}`, true, false); h.h_plume.setFrame(`h_plume${wob}`, true, false); this.place(h.h_cape, r, cp[0], cp[1], tilt * 0.5 - Math.min(38, Math.abs(p.vx) * 0.16)); this.place(h.h_plume, r, pl[0], pl[1], tilt - Math.min(14, Math.abs(p.vx) * 0.05));
     this.place(h.h_legL, r, -7 + leg, -5 - Math.max(0, leg) * 0.6, 0); this.place(h.h_legR, r, 5 - leg, -5 - Math.max(0, -leg) * 0.6, 0); this.place(h.h_body, r, 0, bob, tilt);
     const s2 = lean(sh[0], sh[1]); this.place(h.h_shield, r, s2[0], s2[1], sh[2]); const s1 = lean(sp[0], sp[1]); this.place(h.h_spear, r, s1[0], s1[1], sp[2]); this.place(h.h_hand, r, s1[0], s1[1], sp[2] * 0.3);
     if (wep) this.trail(r, s1[0], s1[1], sp[2], 26, 41);
@@ -175,13 +187,14 @@ export class Fight extends Phaser.Scene {
       const m = h.vx > 0 ? -1 : 1, still = isColumn(h.kind) && !h.vx;
       if (h.delay > 0) {
         i.setVisible(false); const q = 1 - h.delay / h.delay0, col = HAZ_COL[h.kind];
+        if (h.kind === 'ghost' && h.delay < 0.55) { const x = h.vx > 0 ? this.camX + 10 : this.camX + W - 10; this.under.fillStyle(col, Math.sin(this.clock * 30) > 0 ? 0.9 : 0.35); this.under.fillTriangle(x, GROUND - 34, x, GROUND - 6, x + Math.sign(h.vx) * 20, GROUND - 20); }
         if (still || h.y < -200) { const ww = still ? h.w : 26; if (q > 0) { this.under.fillStyle(col, 0.16 + 0.3 * q); this.under.fillRect(h.x - ww / 2, GROUND - (still ? 6 + 26 * q : 0), ww, still ? 6 + 26 * q : 4); this.under.fillStyle(col, Math.sin(this.clock * (14 + 26 * q)) > 0 ? 0.95 : 0.45); this.under.fillRect(h.x - (ww / 2) * q, GROUND - 1, ww * q, 4); } }
         continue;
       }
       if (!still && h.g + Math.abs(h.vy) > 200 && h.y < -60 && !h.friendly) { this.under.fillStyle(HAZ_COL[h.kind] ?? 0xff7a4a, 0.7); this.under.fillRect(h.x - 13, GROUND, 26, 3); }
       const wob = Math.sin(this.clock * 22) * 0.06; i.setVisible(true).setPosition(Math.round(h.x), Math.round(GROUND + h.y));
-      if (still) { const age = Math.min(1, (w.time * 0 + 0.32 - h.life) / 0.06 + 0.35); i.setScale(this.clock * 20 % 2 > 1 ? 1 : -1, clamp(age, 0.3, 1)).setAlpha(clamp(h.life * 9, 0, 1)); }
-      else if (h.kind === 'spear') i.setRotation(Math.PI).setPosition(h.x, GROUND + h.y + 4);
+      if (still) { const age = Math.min(1, (0.32 - h.life) / 0.06 + 0.35); i.setScale(this.clock * 20 % 2 > 1 ? 1 : -1, clamp(age, 0.3, 1)).setAlpha(clamp(h.life * 9, 0, 1)); }
+      else if (h.kind === 'spear' || h.kind === 'trident') i.setRotation(Math.PI).setPosition(h.x, GROUND + h.y + 4);
       else if (h.kind === 'hammer') i.setOrigin(0.5, 0.25).setRotation(this.clock * 24 * -m);
       else if (h.kind === 'boulder') i.setRotation(this.clock * 7 * -m);
       else if (h.kind === 'soul') i.setRotation(Math.atan2(h.vy, h.vx) + Math.PI);

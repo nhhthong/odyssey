@@ -1,188 +1,278 @@
-"""Five bosses drawn facing left as cut-out rigs. Keys: <boss>_<part>; pivot = joint."""
+"""Five bosses as jointed rigs, drawn facing left. Every part is placed by its pivot (its joint).
+Limbs: thigh/shin pivot at hip and knee; arm/fore pivot at shoulder and elbow. `_r` parts replace the calm ones as health falls."""
 from pix import *
 
-STEEL = ramp('3a4258 5c6a86 93a5bf dce8f2')
-WOOD = ramp('3a2016 5a3420 7e4e2c a8703e')
+def pair(o, n, p):
+    """Near limb plus its darker far-side twin."""
+    o[n+'F'] = p; o[n+'B'] = p.dim()
+def cloth(o, p, **k):
+    for i, q in enumerate(sway(p, 4, **k)): o[f'cape{i}'] = q.outline()
 
-def blades(p, pts, r, k=3): p.shade(p.poly(*pts), r, k)
-
-# ---------- 1. Enyalios, giant Spartan ----------
+# ================================================================ 1. Enyalios
 def spartan():
-    o = {}; SKIN = ramp('6b3a26 945236 bd7448 dc9a66'); IRON = GOLD
-    c = Part(78, 110, (28, 8))
-    c.shade(c.poly((14,4),(44,2),(58,30),(66,66),(76,100),(62,96),(54,106),(42,96),(30,104),(18,92),(10,50)), RED, 9)
-    for x0, x1 in ((30,38),(40,54),(22,22)): c.flat(c.line((x0,22),(x1,92), w=2) & (c.a[...,3] > 0), RED[0])
-    o['cape'] = c.outline()
-    for n, r in (('legB', -.25), ('legF', 0)):
-        l = Part(34, 62, (18, 6))
-        l.shade(l.limb([(18,8,10),(17,28,8)]), SKIN, 6, bias=r)
-        l.shade(l.poly((8,27),(24,27),(24,52),(11,52)), IRON, 6, bias=r); l.shade(l.ell(15,29,8,5), IRON, 4, bias=r)
-        l.shade(l.poly((3,58),(8,50),(25,50),(26,58)), WOOD, 4, bias=r); o[n] = l.outline()
-    t = Part(74, 76, (36, 70))
-    for i in range(6): t.shade(t.poly((12+i*8,50),(21+i*8,50),(22+i*8,72),(11+i*8,72)), WOOD if i % 2 else RED, 4)
-    t.shade(t.poly((8,10),(24,3),(50,3),(66,12),(62,34),(56,54),(16,54),(10,34)), IRON, 9)
-    t.flat(t.line((35,12),(35,50)), IRON[0]); t.flat(t.line((14,26),(24,31),(34,27)), IRON[0]); t.flat(t.line((36,27),(48,31),(58,25)), IRON[0])
-    t.flat(t.line((19,38),(52,38)), IRON[1]); t.flat(t.line((20,45),(52,45)), IRON[1])
-    t.shade(t.rect(14,50,46,6), WOOD, 3); t.shade(t.ell(34,53,5,5), IRON, 4)
-    t.shade(t.poly((10,4),(30,0),(56,1),(66,8),(50,14),(28,16),(12,12)), RED, 5); o['torso'] = t.outline()
-    h = Part(74, 74, (32, 62))
-    h.shade(h.poly((8,14),(14,3),(30,1),(46,5),(58,15),(66,32),(70,54),(72,68),(62,62),(54,44),(46,26),(34,17),(18,16)), RED, 8)
-    for a, b, cc, d in ((22,4,24,13),(32,4,36,14),(43,8,46,20),(53,17,54,32),(60,30,61,48)): h.flat(h.line((a,b),(cc,d), w=2), RED[0])
-    h.shade(h.poly((10,30),(14,20),(24,15),(36,15),(46,20),(51,31),(51,48),(47,58),(38,64),(33,63),(33,54),(24,54),(22,64),(15,62),(10,52)), IRON, 9)
-    h.shade(h.line((12,29),(22,24),(30,27),(48,30), w=2), WOOD, 2, ink=False)
-    h.flat(h.poly((12,34),(20,34),(22,40),(20,45),(12,43)), INK); h.flat(h.poly((28,38),(31,34),(42,34),(42,42),(34,46),(31,45)), INK)
-    h.flat(h.poly((21,45),(30,46),(32,55),(32,64),(22,64)), INK)
-    h.flat(h.rect(15,37,3,4), hexc('ff5a2a')); h.flat(h.rect(34,37,4,4), hexc('ff5a2a')); h.flat(h.rect(15,37,1,2), hexc('ffd27a')); h.flat(h.rect(34,37,2,2), hexc('ffd27a'))
-    h.shade(h.poly((23,28),(27,28),(27,45),(24,48)), IRON, 3, bias=.25); o['head'] = h.outline()
-    a = Part(38, 58, (20, 9)); a.shade(a.limb([(20,14,10),(19,30,7),(16,46,6)]), SKIN, 6)
-    a.shade(a.poly((11,32),(25,33),(22,47),(10,45)), IRON, 5); a.shade(a.ell(20,10,12,9), IRON, 6); a.shade(a.ell(16,50,6,5), SKIN, 4); o['armF'] = a.outline()
-    b = Part(66, 66, (38, 24)); b.shade(b.limb([(40,24,9),(34,34,7)]), SKIN, 5, bias=-.2)
-    b.shade(b.ell(30,33,29,30), IRON, 9); b.shade(b.ell(30,33,23,24), WOOD, 8); b.shade(b.ell(30,33,20,21), IRON, 9)
-    b.shade(b.poly((30,15),(44,48),(37,48),(30,30),(23,48),(16,48)), RED, 3); o['armB'] = b.outline()
-    w = Part(24, 160, (12, 92)); w.shade(w.rect(10,30,4,122), WOOD, 2); w.shade(w.poly((12,1),(21,24),(16,36),(8,36),(3,24)), STEEL, 7)
-    w.flat(w.line((12,4),(12,34)), STEEL[3]); w.shade(w.rect(7,34,10,5), IRON, 3); w.shade(w.poly((9,150),(15,150),(12,158)), IRON, 2)
-    w.shade(w.rect(9,84,6,16), RED, 2); o['weapon'] = w.outline()
+    o = {}; SK = ramp('3c1a24 6b3230 9c5238 c87c4e e8a872 ffd8a4'); G = GOLD; CR = ((255,236,150), (255,96,30))
+    c = Part(80, 112, (28, 8)); c.shade(c.poly((14,4),(46,2),(60,30),(68,66),(78,102),(66,97),(58,108),(46,98),(34,107),(20,95),(10,50)), RED, 10, 'cloth')
+    c.shade(c.line((21,93),(34,104),(46,95),(58,105),(66,94),(76,99), w=3), G, 2, 'metal', ink=False); cloth(o, c)
+    t = Part(28, 40, (14, 7)); t.shade(t.limb((14,8,11),(13,28,9)), SK, 8, 'skin'); t.shade(t.poly((4,2),(24,2),(25,15),(19,19),(13,15),(8,19),(3,14)), LEATHER, 4); t.trim(t.line((4,14),(8,18),(13,14),(19,18),(24,14)), G); pair(o, 'thigh', t.outline())
+    s = Part(36, 38, (20, 5)); s.shade(s.poly((13,4),(28,4),(28,27),(15,27)), G, 7, 'metal'); s.shade(s.ell(19,6,8,6), G, 5, 'metal'); s.engrave(G, (15,5),(19,9),(23,5)); s.engrave(G, (18,13),(18,25)); s.engrave(G, (24,13),(24,25))
+    s.trim(s.rect(13,24,16,3), G); s.shade(s.poly((3,34),(7,28),(14,26),(28,26),(29,34)), SK, 4); s.flat(s.rect(3,33,27,2), LEATHER[2]); 
+    for x in (9,15,21): s.flat(s.line((x,27),(x+3,33), w=2), LEATHER[3])
+    pair(o, 'shin', s.outline())
+    def torso(r):
+        t = Part(82, 82, (40, 74))
+        for i in range(7): t.shade(t.poly((13+i*8,54),(21+i*8,54),(22+i*8,77),(17+i*8,80),(12+i*8,77)), LEATHER if i % 2 else RED, 3); t.rivet(17+i*8, 73)
+        for i in range(8): t.shade(t.poly((11+i*7.4,54),(18+i*7.4,54),(18+i*7.4,65),(11+i*7.4,65)), LEATHER, 3, bias=.05); t.trim(t.rect(int(11+i*7.4),63,7,2), G)
+        t.shade(t.poly((9,12),(26,4),(54,4),(72,13),(68,36),(60,55),(20,55),(12,36)), G, 13, 'metal')
+        t.shade(t.ell(29,24,14,9), G, 8, 'metal', ink=False, bias=.02); t.shade(t.ell(53,24,14,9), G, 8, 'metal', ink=False)
+        t.engrave(G, (16,28),(22,33),(33,34),(40,30)); t.engrave(G, (42,30),(49,34),(60,33),(66,27)); t.engrave(G, (41,16),(41,52))
+        for y in (38,45):
+            for x in (27,42): t.shade(t.rect(x,y,12,6), G, 3, 'metal', ink=False, bias=-.04)
+        t.engrave(G, (27,44),(54,44)); t.engrave(G, (28,51),(53,51))
+        for x, y in ((18,18),(21,15),(62,15),(65,18)): t.rivet(x, y)
+        t.shade(t.poly((22,10),(58,38),(56,44),(18,16)), RED, 4, 'cloth'); t.shade(t.ell(24,13,5,5), G, 4, 'metal'); t.flat(t.rect(22,12,2,2), INK); t.flat(t.rect(26,12,2,2), INK)
+        t.shade(t.rect(16,53,49,6), LEATHER, 3); [t.rivet(x, 56) for x in (21,28,54,61)]
+        t.shade(t.ell(41,56,8,6), G, 5, 'metal'); t.flat(t.rect(37,54,2,2), INK); t.flat(t.rect(43,54,2,2), INK); t.flat(t.rect(38,59,6,1), INK)   # lion buckle
+        t.shade(t.poly((8,6),(30,0),(58,0),(74,8),(66,16),(50,14),(30,15),(14,16)), RED, 6, 'cloth')
+        if r:
+            for p in (((64,20),(57,27),(60,34),(52,41),(55,50)),((57,27),(49,24)),((52,41),(44,38)),((18,30),(24,37),(21,44),(28,52)),((24,37),(31,36))): t.glow(t.line(*p), *CR)
+        return t.outline((92,60,120))
+    o['torso'] = torso(0); o['torso_r'] = torso(1)
+    def head(r):
+        h = Part(82, 82, (35, 69))
+        h.shade(h.poly((9,17),(13,5),(24,1),(38,1),(52,6),(63,16),(71,32),(76,54),(79,74),(70,69),(65,72),(60,54),(52,36),(42,23),(28,19)), RED, 9, 'fur')
+        h.shade(h.poly((18,20),(28,17),(42,20),(53,33),(50,36),(40,26),(28,23)), G, 3, 'metal'); [h.rivet(x, y) for x, y in ((24,20),(32,20),(39,23),(45,28))]
+        h.shade(h.poly((10,37),(14,27),(24,21),(37,21),(48,26),(54,38),(55,54),(51,65),(42,71),(36,70),(35,60),(24,60),(23,71),(15,69),(10,58)), G, 13, 'metal')
+        h.shade(h.poly((44,34),(54,40),(55,54),(51,65),(43,70),(45,54)), G, 7, 'metal', ink=False, bias=-.16)
+        h.shade(h.poly((9,38),(16,33),(25,36),(33,33),(46,35),(53,40),(46,41),(33,38),(25,42),(16,38),(10,42)), G, 3, 'metal', bias=.06)
+        h.engrave(G, (16,30),(22,26),(30,25)); h.engrave(G, (36,26),(44,29),(49,35)); h.engrave(G, (47,46),(50,52),(47,59),(42,64))
+        h.flat(h.poly((12,41),(21,42),(23,47),(20,52),(13,50)), INK); h.flat(h.poly((29,46),(32,41),(44,41),(45,49),(36,53),(32,52)), INK); h.flat(h.poly((21,52),(32,53),(35,61),(35,71),(23,71)), INK)
+        h.shade(h.poly((24,35),(28,35),(29,52),(25,56),(23,51)), G, 3, 'metal', bias=.12)
+        e, l = (hexc('ff5a2a'), hexc('ffd27a')) if not r else (hexc('ffd24a'), hexc('ffffff'))
+        for x, w in ((15,4),(36,5)): h.flat(h.rect(x,44,w,4), e); h.flat(h.rect(x,44,2,2), l)
+        h.flat(h.line((48,36),(43,45)), G[1]); h.flat(h.line((50,38),(46,46)), G[1])   # battle scars
+        if r:
+            for p in (((38,22),(34,29),(39,34),(35,40)),((52,48),(46,52),(48,58),(42,62)),((12,54),(16,60),(14,66))): h.glow(h.line(*p), *CR)
+            h.flat(h.line((40,43),(52,39),(60,41)), hexc('ff8a3a')); h.flat(h.line((14,43),(6,39)), hexc('ff8a3a'))
+        return h.outline((110,60,120))
+    o['head'] = head(0); o['head_r'] = head(1)
+    a = Part(40, 42, (20, 12)); a.shade(a.limb((20,14,10),(20,33,8)), SK, 8, 'skin'); a.trim(a.rect(11,28,18,3), G)
+    for y, w in ((15,11),(10,13),(5,12)): a.shade(a.ell(20,y+3,w,8) & ~a.rect(0,y+9,40,40), G, 6, 'metal')
+    a.engrave(G, (12,8),(20,4),(28,8)); a.rivet(20, 12); pair(o, 'arm', a.outline())
+    f = Part(28, 40, (15, 7)); f.shade(f.limb((15,7,8),(13,30,6)), SK, 7, 'skin'); f.shade(f.poly((6,9),(23,10),(20,27),(7,26)), G, 6, 'metal'); f.engrave(G, (10,12),(11,24)); f.engrave(G, (16,12),(15,24)); f.trim(f.rect(6,24,15,3), G)
+    f.shade(f.ell(13,32,7,6), SK, 4, 'skin'); [f.flat(f.line((8,30+i*2),(12,30+i*2)), SK[1]) for i in range(3)]; pair(o, 'fore', f.outline())
+    s = Part(70, 72, (35, 36)); s.shade(s.ell(35,36,33,34), G, 8, 'metal'); s.shade(s.ell(35,36,27,28), RED, 14, 'metal'); s.flat(s.ring(35,36,25,26), G[1])
+    for i in range(20): A = i*math.pi/10; s.rivet(int(35+30*math.cos(A)), int(36+31*math.sin(A)))
+    s.shade(s.poly((35,14),(52,54),(43,54),(35,33),(27,54),(18,54)), G, 4, 'metal'); s.flat(s.line((46,16),(56,30)), RED[0]); s.flat(s.line((47,16),(57,30)), RED[4]); s.flat(s.line((14,40),(22,50)), RED[0]); o['shield'] = s.outline((110,60,120))
+    def weapon(r):
+        w = Part(28, 170, (14, 100)); w.shade(w.rect(12,34,5,126), WOOD, 2, 'bark'); w.shade(w.poly((14,2),(24,28),(18,41),(10,41),(4,28)), STEEL, 8, 'metal'); w.flat(w.line((14,6),(14,40)), STEEL[5]); w.flat(w.line((15,8),(15,40)), STEEL[1])
+        w.trim(w.rect(8,39,13,5), G); w.trim(w.rect(10,46,9,3), G); w.shade(w.poly((9,49),(20,49),(23,64),(17,58),(14,67),(10,58),(5,63)), RED, 4, 'fur')
+        w.shade(w.rect(11,90,7,20), LEATHER, 3); [w.flat(w.line((11,y),(17,y+2)), G[3]) for y in range(91,109,4)]; w.shade(w.poly((10,158),(19,158),(14,168)), STEEL, 3, 'metal')
+        if r: w.glow(w.line((14,8),(12,18),(16,26),(13,37)), *CR); w.flat(w.line((14,2),(24,28)), hexc('ffb04a')); w.flat(w.line((14,2),(4,28)), hexc('ffb04a'))
+        return w.outline()
+    o['weapon'] = weapon(0); o['weapon_r'] = weapon(1)
     return o
 
-# ---------- 2. Polyphemus ----------
+# ================================================================ 2. Polyphemus
 def cyclops():
-    o = {}; SK = ramp('3c4a3e 5a6e54 84976a b4c088'); FUR = ramp('33211c 543629 7a5236 9c7248')
-    for n, r in (('legB', -.25), ('legF', 0)):
-        l = Part(44, 54, (22, 8)); l.shade(l.limb([(22,12,14),(21,32,11),(20,42,10)]), SK, 7, bias=r)
-        l.shade(l.poly((4,51),(6,43),(14,38),(32,40),(35,51)), SK, 5, bias=r)
-        for i in range(3): l.flat(l.rect(5+i*5,48,3,3), BONE[1])
-        o[n] = l.outline()
-    t = Part(104, 92, (52, 86))
-    t.shade(t.poly((8,22),(24,5),(54,1),(82,6),(97,24),(94,50),(86,76),(20,76),(10,52)), SK, 12)
-    t.shade(t.ell(46,55,31,24), SK, 10, ink=False, bias=.12); t.flat(t.line((26,32),(40,37),(50,33)), SK[0]); t.flat(t.line((52,33),(66,37),(80,30)), SK[0])
-    t.flat(t.rect(43,60,3,4), SK[0])
-    for a in ((66,46,74,54),(70,44,78,52),(20,20,28,30)): t.flat(t.line(a[:2], a[2:], w=2), hexc('8c4a44'))
-    t.shade(t.poly((14,68),(90,68),(88,84),(78,91),(70,84),(60,91),(50,85),(40,91),(30,84),(20,89)), FUR, 7)
-    t.shade(t.poly((62,4),(74,3),(30,72),(18,70)), FUR, 5); o['torso'] = t.outline()
-    h = Part(66, 64, (36, 54))
-    h.shade(h.poly((48,28),(62,24),(58,38),(48,40)), SK, 4)
-    h.shade(h.poly((10,26),(14,12),(28,5),(44,7),(54,18),(55,38),(50,52),(38,60),(20,59),(9,50),(7,38)), SK, 10)
-    h.shade(h.poly((26,8),(28,0),(35,8)), BONE, 3)
-    h.flat(h.ell(24,28,13,10), INK); h.flat(h.ell(24,28,11,8), hexc('f2ead0')); h.flat(h.ell(21,29,6,6), hexc('d8801e')); h.flat(h.ell(20,29,3,4), INK); h.flat(h.rect(17,25,2,2), (255,255,255))
-    h.shade(h.poly((8,20),(20,13),(38,16),(40,22),(24,19),(10,25)), SK, 4)
-    h.shade(h.ell(14,41,6,4), SK, 3)
-    h.flat(h.poly((11,48),(26,46),(40,48),(36,55),(17,55)), hexc('2a1014'))
-    for x, y, d in ((14,49,4),(20,48,3),(30,48,3),(35,49,4)): h.shade(h.poly((x,y),(x+4,y),(x+2,y+d)), BONE, 2, ink=False)
-    h.shade(h.poly((16,56),(20,51),(23,56)), BONE, 2, ink=False); o['head'] = h.outline()
-    for n, r in (('armB', -.25), ('armF', 0)):
-        a = Part(50, 78, (28, 12)); a.shade(a.limb([(28,14,14),(26,36,10),(20,58,11)]), SK, 8, bias=r)
-        a.shade(a.poly((11,46),(33,50),(31,58),(9,54)), FUR, 4, bias=r); a.shade(a.ell(19,65,11,9), SK, 6, bias=r)
-        for i in range(3): a.flat(a.line((11+i*6,66),(11+i*6,71)), SK[0])
-        o[n] = a.outline()
-    w = Part(44, 118, (22, 96)); w.shade(w.poly((18,112),(26,112),(29,70),(40,24),(34,4),(20,1),(7,8),(4,26),(14,70)), WOOD, 9)
-    for a in ((16,20,22,60),(28,14,26,54),(20,70,21,100)): w.flat(w.line(a[:2], a[2:]), WOOD[0])
-    for x, y in ((3,18),(38,16),(8,38),(36,36),(22,28)): w.shade(w.ell(x,y,4,4) & w.rect(1,1,42,116), STEEL, 3)
-    w.shade(w.rect(15,86,14,5), FUR, 2); w.shade(w.rect(16,98,13,5), FUR, 2); o['weapon'] = w.outline()
+    o = {}; SK = ramp('1e2a2c 384a3c 5a7050 86986a b2bc88 dcdcae'); FUR = ramp('1c1018 38211e 5a3828 805638 a67c4e ccaa74'); ROPE = ramp('3a2620 5e4430 866642 ae8c5a d0b47e f0dca8'); CR = ((255,190,150), (220,40,40))
+    def moss(p, *spots):
+        for x, y in spots: p.shade(p.ell(x,y,4,2)|p.ell(x+3,y+2,3,2), ramp('1c3020 2c4a28 44703a 649450 8ab868 b0d888'), 2, 'fur', ink=False)
+    t = Part(36, 38, (18, 8)); t.shade(t.limb((18,10,15),(17,25,12)), SK, 10, 'skin'); t.shade(t.poly((2,2),(34,2),(33,16),(27,12),(22,20),(16,13),(9,19),(3,13)), FUR, 5, 'fur'); pair(o, 'thigh', t.outline())
+    s = Part(44, 34, (24, 5)); s.shade(s.limb((24,6,12),(23,20,11)), SK, 9, 'skin'); s.shade(s.poly((3,31),(5,24),(14,18),(33,18),(37,31)), SK, 6, 'skin'); s.shade(s.ell(22,7,7,5), SK, 4, 'skin', ink=False, bias=.08)
+    for i in range(4): s.shade(s.rect(4+i*6,27,4,4), BONE, 2)
+    s.shade(s.line((13,17),(34,18), w=4), ROPE, 2, 'bark'); pair(o, 'shin', s.outline())
+    def torso(r):
+        t = Part(114, 98, (57, 92))
+        t.shade(t.poly((9,24),(26,6),(58,1),(90,7),(106,26),(103,54),(94,82),(21,82),(10,56)), SK, 17, 'skin')
+        t.shade(t.ell(32,32,20,13), SK, 11, 'skin', ink=False, bias=.05); t.shade(t.ell(76,32,21,13), SK, 11, 'skin', ink=False)
+        t.shade(t.ell(50,62,34,24), SK, 19, 'skin', ink=False, bias=.05); t.flat(t.line((16,40),(28,46),(42,46),(52,41)), SK[1]); t.flat(t.line((56,41),(66,46),(84,45),(96,38)), SK[1])
+        t.flat(t.ell(47,66,2,3), SK[0]); t.flat(t.rect(28,36,3,3), hexc('8c5a50')); t.flat(t.rect(80,36,3,3), hexc('8c5a50'))
+        for x, y in ((18,30),(94,48),(84,60),(24,60),(70,70),(63,22)): t.shade(t.ell(x,y,2,2), SK, 2, bias=.1)
+        for a in (((70,50),(88,62)),((74,47),(92,58)),((67,54),(82,66))): t.flat(t.line(*a, w=2), hexc('5c2a30')); t.flat(t.line(*[(x,y-1) for x, y in a]), hexc('b06a60'))
+        moss(t, (14,22),(98,30),(90,74))
+        t.shade(t.poly((14,74),(100,74),(98,90),(90,97),(80,89),(70,97),(58,90),(46,97),(34,89),(24,96),(15,90)), FUR, 7, 'fur'); t.shade(t.line((14,75),(100,75), w=6), ROPE, 3, 'bark'); [t.flat(t.line((x,72),(x+3,78)), ROPE[0]) for x in range(16,100,6)]
+        # necklace of bones and skulls
+        t.shade(t.line((22,14),(36,28),(56,33),(76,28),(92,13), w=2), ROPE, 2)
+        for x, y in ((30,24),(43,31),(68,31),(82,23)): t.shade(t.poly((x-2,y),(x+2,y),(x,y+9)), BONE, 2)
+        for x, y, q in ((56,38,7),(38,82,6)): t.shade(t.ell(x,y,q,q)|t.rect(x-4,y+q-3,8,6), BONE, 5); t.flat(t.rect(x-4,y-1,3,4), INK); t.flat(t.rect(x+1,y-1,3,4), INK); [t.flat(t.rect(x-3+i*2,y+q,1,3), INK) for i in range(4)]
+        if r:
+            for p in (((16,34),(26,40),(24,52),(34,60),(30,70)),((26,40),(38,42)),((96,34),(88,42),(92,54),(82,62)),((56,48),(60,58),(54,66))): t.glow(t.line(*p), *CR)
+        return t.outline((70,120,130))
+    o['torso'] = torso(0); o['torso_r'] = torso(1)
+    def head(r):
+        h = Part(76, 76, (42, 64)); h.shade(h.poly((55,34),(73,24),(70,40),(58,50)), SK, 5, 'skin'); h.shade(h.poly((59,37),(68,30),(66,39),(60,44)), ramp('3a1e28 5c3034 7e4a42 9e6a56 bc8c70 d8b090'), 3, ink=False); h.trim(h.ring(67,44,2,4), GOLD)
+        h.shade(h.poly((11,32),(15,17),(30,9),(48,11),(60,22),(62,44),(57,60),(44,71),(22,70),(9,59),(7,45)), SK, 13, 'skin')
+        h.shade(h.poly((28,12),(26,4),(31,0),(38,2),(41,12)), BONE, 5); [h.flat(h.line((27,y),(39,y)), BONE[1], True) for y in (6,9)]
+        h.flat(h.ell(27,34,16,12), INK); h.flat(h.ell(27,34,14,10), hexc('f0e6cc')); h.flat(h.ell(30,38,10,5) & h.ell(27,34,14,10), hexc('d4c2a4'))
+        for p in (((40,30),(35,32)),((39,38),(34,37)),((15,30),(18,32))): h.flat(h.line(*p), hexc('c04a3a'))
+        I = ramp('5a1e10 a8481a e0842a ffc85a') if not r else ramp('6a0a10 c01c1c ff4a2a ffc08a'); h.flat(h.ell(23,34,8,8), I[0]); h.flat(h.ell(23,34,7,7), I[1]); h.flat(h.ell(22,33,5,5), I[2]); h.flat(h.ring(22,33,4,5), I[3]); h.flat(h.ell(22,34,2 if r else 3,4), INK); h.flat(h.rect(18,29,3,3), (255,255,255))
+        h.shade(h.poly((7,28),(18,17) if not r else (18,21),(40,19),(47,27),(44,30),(28,23) if not r else (28,28),(12,33)), SK, 4, 'skin', bias=.04)
+        h.shade(h.ell(15,50,8,5), SK, 5, 'skin', bias=.04); h.flat(h.rect(11,52,3,2), SK[0]); h.flat(h.rect(17,53,3,1), SK[0])
+        h.flat(h.poly((10,58),(28,56),(46,57),(42,66 if not r else 69),(18,66 if not r else 70)), hexc('24090f')); h.flat(h.poly((20,64),(38,63),(36,67),(22,67)), hexc('9a3a40'))
+        for x, y, d in ((12,58,5),(19,57,4),(26,57,3),(34,57,4),(41,58,5)): h.shade(h.poly((x,y),(x+4,y),(x+2,y+d)), BONE, 2)
+        for x in (16,38): h.shade(h.poly((x,67),(x+2,57),(x+5,67)), BONE, 2)
+        for x, y in ((50,28),(54,34),(50,52),(46,62)): h.shade(h.ell(x,y,2,2), SK, 2, bias=.08)
+        moss(h, (46,14)); 
+        if r: [h.glow(h.line(*p), *CR) for p in (((44,20),(50,26),(48,34),(54,42)),((50,26),(57,26)),((36,46),(44,48),(48,56)))]
+        return h.outline((70,120,130))
+    o['head'] = head(0); o['head_r'] = head(1)
+    a = Part(46, 52, (24, 14)); a.shade(a.limb((24,17,16),(23,40,11)), SK, 12, 'skin'); a.shade(a.ell(20,16,10,9), SK, 7, 'skin', ink=False, bias=.05); moss(a, (24,5),(34,11)); a.shade(a.line((12,34),(35,35), w=4), ROPE, 2, 'bark'); pair(o, 'arm', a.outline())
+    f = Part(42, 50, (22, 9)); f.shade(f.limb((22,10,12),(20,32,11)), SK, 9, 'skin'); f.shade(f.poly((9,18),(33,20),(32,30),(9,28)), STEEL, 4, 'metal', bias=-.12); [f.rivet(x, 24, STEEL) for x in (13,20,27)]
+    for i, y in enumerate((31,36,41)): f.shade(f.ell(33+(i%2)*2,y,3,3) & ~f.ell(33+(i%2)*2,y,1,1), STEEL, 2, bias=-.08)
+    f.shade(f.ell(20,38,12,10), SK, 7, 'skin'); [f.flat(f.line((9+i*4,38),(10+i*4,45)), SK[1]) for i in range(4)]; [f.flat(f.rect(9+i*4,45,2,2), BONE[3]) for i in range(4)]; pair(o, 'fore', f.outline())
+    def weapon(r):
+        w = Part(56, 130, (28, 106)); w.shade(w.poly((23,126),(34,126),(37,80),(49,30),(43,7),(28,1),(12,5),(6,26),(18,80)), WOOD, 12, 'bark')
+        for x, y in ((18,24),(38,40),(27,62)): w.flat(w.ring(x,y,2,3), WOOD[0]); w.flat(w.rect(x,y,1,1), WOOD[1])
+        for y in (14,46): w.shade(w.line((8,y),(27,y+5),(47,y), w=5), STEEL, 3, 'metal', bias=-.1); [w.rivet(x, y+3, STEEL) for x in (16,28,39)]
+        for x0, y0, x1, y1 in ((8,24,0,20),(47,24,55,19),(14,60,6,57),(43,58,51,54),(20,4,16,0),(38,5,43,0)): w.shade(w.poly((x0,y0-3),(x0,y0+4),(x1,y1)), STEEL, 2, 'metal')
+        w.shade(w.poly((30,34),(35,30),(50,48),(46,51)), STEEL, 2, 'metal'); w.trim(w.line((28,38),(38,29), w=3), GOLD)   # a sailor's sword, still stuck in it
+        w.shade(w.rect(21,92,14,24), ROPE, 3, 'bark'); [w.flat(w.line((21,y),(34,y+3)), ROPE[0]) for y in range(93,115,4)]
+        if r: [w.glow(w.line(*p), (255,220,150), (230,70,30)) for p in (((20,20),(26,32),(20,42)),((36,18),(32,28),(38,38)),((26,54),(30,68),(26,80)))]
+        return w.outline()
+    o['weapon'] = weapon(0); o['weapon_r'] = weapon(1)
     return o
 
-# ---------- 3. Anubis ----------
+# ================================================================ 3. Anubis
 def anubis():
-    o = {}; SK = ramp('171726 26283e 3c4260 65709a'); LIN = ramp('8a7a66 b8a88c e0d4b8 fff8e4'); BLUE = ramp('123a5c 1c6088 2f94b4 7fd6e0')
-    c = Part(60, 84, (22, 6)); c.shade(c.poly((10,2),(34,2),(44,34),(56,78),(44,72),(36,80),(26,70),(14,76),(8,40)), BLUE, 7)
-    c.flat(c.line((26,16),(38,70), w=2), BLUE[0]); c.flat(c.line((16,16),(20,66), w=2), BLUE[0]); o['cape'] = c.outline()
-    for n, r in (('legB', -.25), ('legF', 0)):
-        l = Part(32, 66, (18, 6)); l.shade(l.limb([(18,8,8),(16,28,6),(19,46,4),(17,56,4)]), SK, 5, bias=r)
-        l.shade(l.rect(13,46,11,5), GOLD, 3, bias=r); l.shade(l.poly((3,63),(9,56),(23,56),(24,63)), GOLD, 3, bias=r); o[n] = l.outline()
-    t = Part(62, 82, (30, 74))
-    t.shade(t.poly((8,12),(20,5),(42,5),(54,13),(48,34),(42,48),(19,48),(13,34)), SK, 8)
-    t.flat(t.line((30,20),(30,46)), SK[0]); t.flat(t.line((20,34),(40,34)), SK[0]); t.flat(t.line((21,40),(39,40)), SK[0])
-    t.shade(t.poly((15,48),(46,48),(56,74),(44,78),(30,72),(14,78),(7,72)), LIN, 8)
-    for x in (18,26,40,46): t.flat(t.line((x+4,52),(x,73)), LIN[0])
-    t.shade(t.poly((25,48),(35,48),(35,78),(30,81),(24,78)), BLUE, 4)
-    for y in (54,62,70): t.flat(t.rect(26,y,8,2), GOLD[2])
-    t.shade(t.rect(13,45,35,6), GOLD, 3)
-    t.shade(t.poly((8,8),(20,1),(42,1),(54,9),(44,20),(30,25),(17,20)), GOLD, 6); t.shade(t.poly((15,8),(24,4),(38,4),(47,8),(39,14),(30,17),(21,14)), BLUE, 4); o['torso'] = t.outline()
-    h = Part(66, 72, (42, 64))
-    h.shade(h.poly((36,26),(38,3),(46,1),(50,14),(49,32)), SK, 5, bias=-.2); h.flat(h.poly((41,24),(42,8),(45,8),(46,24)), hexc('7a3a4a'))
-    h.shade(h.poly((34,28),(56,30),(62,60),(54,70),(40,68),(36,50)), GOLD, 7)
-    for i in range(5): h.flat(h.line((37,38+i*6),(60,40+i*6), w=2), BLUE[1])
-    h.shade(h.poly((2,44),(6,38),(20,34),(28,26),(38,23),(48,28),(50,42),(44,52),(30,54),(20,51),(6,51)), SK, 7)
-    h.shade(h.poly((26,28),(24,4),(31,1),(38,12),(40,28)), SK, 5); h.flat(h.poly((29,26),(28,9),(31,8),(34,24)), hexc('a04a58'))
-    h.flat(h.rect(1,40,5,4), INK); h.flat(h.line((6,48),(24,47)), hexc('a04a58')); h.flat(h.rect(11,48,2,2), BONE[3]); h.flat(h.rect(17,48,2,2), BONE[3])
-    h.flat(h.line((22,36),(36,37),(42,41), w=2), GOLD[2]); h.flat(h.rect(26,35,6,4), hexc('4ff0e0')); h.flat(h.rect(27,36,2,2), (255,255,255)); o['head'] = h.outline()
-    for n, r in (('armB', -.25), ('armF', 0)):
-        a = Part(32, 60, (18, 8)); a.shade(a.limb([(18,10,8),(16,28,5),(12,46,5)]), SK, 5, bias=r)
-        a.shade(a.poly((10,18),(24,19),(23,25),(10,24)), GOLD, 3, bias=r); a.shade(a.poly((7,37),(20,39),(18,47),(6,45)), GOLD, 3, bias=r); a.shade(a.ell(11,51,5,5), SK, 3, bias=r); o[n] = a.outline()
-    w = Part(46, 104, (30, 84)); w.shade(w.rect(28,54,5,46), WOOD, 2)
-    w.shade(w.poly((28,56),(34,56),(36,42),(30,26),(18,12),(4,2),(2,12),(12,22),(20,34),(24,46)), GOLD, 6)
-    w.flat(w.line((4,11),(13,21),(21,33),(26,48), w=2), hexc('4ff0e0')); w.shade(w.rect(25,54,11,5), BLUE, 3); w.shade(w.rect(26,96,9,5), GOLD, 3); o['weapon'] = w.outline()
+    o = {}; SK = ramp('0c0c1a 191b30 2a2e4c 434a70 687498 9caac4'); LIN = ramp('5a4a50 8c7a70 bcab92 e0d4b4 f6eed4 ffffff'); BL = ramp('0c1e3e 143c66 1e6690 2f9ab4 6ad2d8 c4fff4'); G = GOLD; CR = ((230,255,250), (40,220,210))
+    c = Part(64, 94, (24, 6)); c.shade(c.poly((10,2),(38,2),(48,34),(61,88),(49,80),(40,90),(28,79),(15,86),(8,40)), BL, 8, 'cloth'); c.shade(c.line((15,83),(28,76),(40,87),(49,77),(60,85), w=3), G, 2, 'metal', ink=False); [c.flat(c.rect(int(20+i*7),62,3,5), G[3]) for i in range(5)]; cloth(o, c, amp=7)
+    t = Part(26, 42, (13, 7)); t.shade(t.limb((13,8,9),(12,30,6)), SK, 7, 'skin'); t.shade(t.poly((3,2),(23,2),(25,22),(14,26),(2,21)), LIN, 5, 'cloth'); pair(o, 'thigh', t.outline())
+    s = Part(34, 42, (19, 6)); s.shade(s.limb((18,6,7),(20,22,4),(18,33,4)), SK, 5, 'skin'); s.trim(s.rect(13,20,12,3), G); s.trim(s.rect(13,28,11,4), G); s.flat(s.rect(16,29,3,2), BL[4]); s.shade(s.poly((3,39),(8,33),(24,32),(26,39)), G, 3, 'metal'); s.engrave(G, (9,36),(20,36)); pair(o, 'shin', s.outline())
+    def torso(r):
+        t = Part(70, 90, (34, 82)); t.shade(t.poly((8,14),(22,6),(47,6),(61,15),(55,38),(47,54),(22,54),(14,38)), SK, 10, 'skin')
+        t.shade(t.ell(24,26,11,7), SK, 6, 'skin', ink=False, bias=.08); t.shade(t.ell(45,26,11,7), SK, 6, 'skin', ink=False, bias=.05)
+        for y in (36,42,48):
+            for x in (26,35): t.shade(t.rect(x,y,8,5), SK, 3, ink=False, bias=.08)
+        t.shade(t.poly((17,54),(52,54),(64,82),(50,87),(34,80),(17,87),(5,80)), LIN, 9, 'cloth')
+        t.shade(t.poly((27,54),(41,54),(42,87),(34,89),(26,87)), BL, 4, 'cloth'); [t.trim(t.rect(27,y,14,2), G) for y in (60,68,76,83)]; [t.flat(t.rect(33,y,2,4), CR[1]) for y in (63,71,79)]
+        t.trim(t.rect(14,50,41,7), G); [t.flat(t.rect(x,52,3,3), BL[3 if i % 2 else 4]) for i, x in enumerate(range(17,52,5))]
+        t.shade(t.poly((34,46),(40,50),(38,58),(34,61),(30,58),(28,50)), G, 4, 'metal'); t.flat(t.rect(33,51,3,4), hexc('d83a3a'))
+        # broad collar: concentric bead rows
+        for k, r2 in ((0,G),(5,BL),(9,RED),(13,G),(16,BL)): t.shade(t.poly((7+k,9+k*.2),(22,1+k*.3),(47,1+k*.3),(62-k,9+k*.2),(54-k,20-k*.35),(34,30-k),(15+k,20-k*.35)), r2, 2 if k else 5, 'metal')
+        for x in range(12,60,4): t.flat(t.rect(x,int(24-abs(x-34)*.33),1,2), G[5], True)
+        t.shade(t.ell(34,31,3,3) & ~t.ell(34,31,1,1) | t.rect(33,34,3,9) | t.rect(29,36,11,2), G, 2, 'metal')
+        if r:
+            for p in (((14,24),(18,30),(17,36)),((55,24),(51,30),(52,36)),((22,40),(22,48)),((47,40),(47,48)),((18,30),(24,32)),((51,30),(45,32))): t.glow(t.line(*p), *CR)
+        return t.outline((90,110,190))
+    o['torso'] = torso(0); o['torso_r'] = torso(1)
+    def head(r):
+        h = Part(78, 88, (50, 78)); h.shade(h.poly((44,34),(46,8),(54,2),(60,18),(58,42)), SK, 5, 'skin', bias=-.1); h.flat(h.poly((49,32),(50,12),(53,10),(55,32)), hexc('6a2c48'))
+        h.shade(h.poly((42,34),(66,36),(74,74),(66,85),(50,83),(44,60)), G, 8, 'metal'); [h.shade(h.line((44,42+i*6),(72,45+i*6), w=3), BL, 2, 'metal', ink=False) for i in range(7)]
+        h.shade(h.poly((3,55),(8,47),(24,43),(33,34),(45,30),(57,35),(60,51),(53,63),(36,66),(24,62),(7,62)), SK, 9, 'skin'); h.shade(h.poly((8,48),(24,44),(30,48),(20,53),(8,53)), SK, 4, 'skin', ink=False, bias=.14)
+        h.shade(h.poly((31,36),(28,8),(36,1),(45,16),(48,36)), SK, 6, 'skin'); h.flat(h.poly((35,33),(33,12),(37,8),(41,30)), hexc('8a3a56')); h.flat(h.line((34,12),(36,30)), hexc('c06a7c')); h.trim(h.rect(28,16,16,3), G); h.trim(h.ring(28,22,1,3), G)
+        h.flat(h.rect(2,50,6,5), INK); h.flat(h.rect(3,50,2,1), SK[4]); h.flat(h.line((8,59),(28,57),(33,54)), hexc('4a1626'))
+        for x in (12,17,23): h.shade(h.poly((x,59),(x+3,59),(x+1,63)), BONE, 2)
+        h.flat(h.line((26,44),(41,45),(50,51), w=3), G[3]); h.flat(h.line((38,49),(43,57)), G[3]); h.flat(h.rect(30,43,8,5), INK); h.flat(h.rect(31,44,6,3), CR[1] if not r else hexc('ffe27a')); h.flat(h.rect(32,44,2,2), (255,255,255))
+        h.trim(h.line((33,34),(45,29),(58,34), w=4), G); h.shade(h.poly((37,31),(35,22),(39,18),(42,24),(41,31)), G, 3, 'metal'); h.flat(h.rect(37,22,2,2), hexc('d83a3a'))
+        if r: h.glow(h.line((52,56),(47,60),(38,62)), *CR); h.flat(h.line((36,43),(48,38),(56,40)), CR[1]); h.glow(h.line((38,20),(39,30)), *CR); h.glow(h.line((10,51),(22,49)), *CR)
+        return h.outline((90,110,190))
+    o['head'] = head(0); o['head_r'] = head(1)
+    a = Part(32, 44, (16, 10)); a.shade(a.limb((16,12,9),(15,34,5)), SK, 7, 'skin'); a.shade(a.poly((5,4),(16,0),(27,5),(29,14),(16,11),(3,14)), G, 4, 'metal'); a.engrave(G, (8,8),(16,5),(24,9)); a.trim(a.rect(8,24,15,4), G); a.flat(a.rect(13,25,4,2), BL[4]); pair(o, 'arm', a.outline())
+    f = Part(26, 42, (14, 6)); f.shade(f.limb((14,6,6),(12,29,4)), SK, 5, 'skin'); f.shade(f.poly((6,14),(20,15),(18,28),(6,27)), G, 4, 'metal'); [f.flat(f.rect(8,y,9,1), BL[3]) for y in (18,21,24)]; f.shade(f.ell(12,33,5,5), SK, 4, 'skin', bias=.06); [f.shade(f.poly((8+i*3,36),(10+i*3,36),(8+i*3,40)), BONE, 1) for i in range(3)]; pair(o, 'fore', f.outline())
+    def weapon(r):
+        w = Part(56, 116, (36, 94)); w.shade(w.rect(34,60,6,52), WOOD, 2, 'bark'); w.shade(w.poly((33,64),(41,64),(44,46),(37,28),(23,12),(6,2),(1,12),(13,22),(23,36),(29,52)), G, 8, 'metal')
+        w.shade(w.poly((3,11),(14,21),(24,36),(30,52),(33,51),(27,34),(17,18),(6,8)), STEEL, 3, 'metal', ink=False, bias=.1); [w.flat(w.line(*p), BL[1] if not r else CR[0]) for p in (((22,18),(25,16)),((27,24),(31,21)),((32,31),(36,28)),((35,39),(40,37)),((37,47),(42,46)))]
+        w.trim(w.rect(30,60,14,5), G); w.trim(w.rect(32,67,10,3), BL); [w.flat(w.line((34,y),(39,y+2)), G[4]) for y in range(74,104,5)]; w.shade(w.ell(37,110,5,4), G, 3, 'metal'); w.flat(w.rect(36,109,2,2), hexc('d83a3a'))
+        if r: w.glow(w.line((4,12),(14,22),(24,37),(30,53)), *CR)
+        return w.outline()
+    o['weapon'] = weapon(0); o['weapon_r'] = weapon(1)
     return o
 
-# ---------- 4. Thor ----------
+# ================================================================ 4. Thor
 def thor():
-    o = {}; SK = ramp('7a4636 a86a4c d69a72 f4c8a0'); NAVY = ramp('161c34 26304e 3c4a72 6076a4'); FUR = ramp('4a3a34 6e584c 988070 c4b09c'); HAIR = ramp('6a2410 9c3a14 d0601e f09440')
-    c = Part(80, 104, (28, 8)); c.shade(c.poly((10,4),(46,2),(60,32),(68,64),(78,98),(64,92),(56,101),(44,91),(32,99),(18,90),(8,46)), NAVY, 9)
-    for x0, x1 in ((30,38),(42,56),(20,22)): c.flat(c.line((x0,24),(x1,86), w=2), NAVY[0])
-    o['cape'] = c.outline()
-    for n, r in (('legB', -.25), ('legF', 0)):
-        l = Part(38, 56, (20, 6)); l.shade(l.limb([(20,10,11),(19,28,9)]), NAVY, 6, bias=r)
-        l.shade(l.poly((9,28),(29,28),(28,48),(11,48)), FUR, 6, bias=r); l.shade(l.rect(9,34,20,4), WOOD, 2, bias=r); l.shade(l.poly((3,53),(9,45),(29,45),(30,53)), WOOD, 4, bias=r); o[n] = l.outline()
-    t = Part(86, 78, (42, 72))
-    t.shade(t.poly((14,46),(70,46),(74,74),(58,70),(42,76),(26,70),(9,74)), NAVY, 7)
-    t.shade(t.poly((8,14),(26,3),(58,3),(76,14),(72,36),(66,54),(18,54),(12,36)), STEEL, 10)
-    for y in range(20,50,5): t.flat(t.line((16,y),(68,y)) & (np.indices((78,86))[1] % 4 < 2), STEEL[0])
-    for x, y in ((28,20),(54,20),(28,38),(54,38)): t.shade(t.ell(x,y,7,7), GOLD, 5); t.flat(t.ell(x,y,2,2), STEEL[3])
-    t.shade(t.rect(15,50,54,7), WOOD, 3); t.shade(t.poly((34,47),(50,47),(50,60),(34,60)), GOLD, 4)
-    t.shade(t.poly((4,14),(12,3),(30,0),(58,0),(76,5),(82,16),(70,20),(60,14),(48,19),(36,14),(24,19),(14,16)), FUR, 6); o['torso'] = t.outline()
-    h = Part(70, 74, (36, 54))
-    h.shade(h.poly((38,24),(56,26),(60,48),(50,58),(40,50)), HAIR, 6)
-    h.shade(h.poly((14,28),(46,28),(48,44),(40,54),(18,54),(12,42)), SK, 8)
-    h.shade(h.poly((10,42),(22,46),(34,44),(47,40),(48,54),(40,64),(30,73),(22,68),(14,60),(9,50)), HAIR, 8)
-    h.flat(h.line((16,50),(18,62)), HAIR[0]); h.flat(h.line((27,52),(28,68)), HAIR[0]); h.flat(h.line((38,50),(35,62)), HAIR[0])
-    h.flat(h.rect(17,48,10,2), hexc('3a1010')); h.shade(h.poly((14,36),(18,36),(20,44),(12,44)), SK, 3)
-    h.flat(h.rect(13,34,5,3), hexc('9ff4ff')); h.flat(h.rect(24,34,6,3), hexc('9ff4ff')); h.flat(h.line((12,32),(18,33)), HAIR[1]); h.flat(h.line((23,33),(31,31)), HAIR[1])
-    h.shade(h.poly((11,30),(14,17),(26,10),(40,12),(49,22),(50,32),(30,29)), STEEL, 8); h.shade(h.rect(10,28,41,4), GOLD, 3); h.shade(h.poly((20,30),(23,12),(26,12),(25,38),(21,38)), GOLD, 3)
-    h.shade(h.poly((38,28),(40,16),(50,5),(66,1),(62,9),(66,11),(58,17),(60,20),(50,27)), BONE, 5)
-    for a in ((44,22,58,10),(46,25,56,18)): h.flat(h.line(a[:2], a[2:]), BONE[0])
-    o['head'] = h.outline()
-    for n, r in (('armB', -.25), ('armF', 0)):
-        a = Part(40, 62, (22, 9)); a.shade(a.limb([(22,14,11),(20,30,8),(16,46,7)]), SK, 6, bias=r)
-        a.shade(a.poly((10,32),(27,34),(24,48),(8,46)), WOOD, 5, bias=r); a.flat(a.line((10,38),(26,40)), GOLD[2]); a.shade(a.ell(22,10,13,9), FUR, 6, bias=r); a.shade(a.ell(15,53,7,6), SK, 4, bias=r); o[n] = a.outline()
-    w = Part(52, 70, (26, 58)); w.shade(w.rect(23,22,6,44), WOOD, 2)
-    for y in (46,52,58): w.flat(w.line((23,y),(28,y+2)), GOLD[2])
-    w.shade(w.rect(22,63,8,5), GOLD, 3); w.shade(w.poly((5,3),(47,3),(50,7),(50,23),(47,27),(5,27),(2,23),(2,7)), STEEL, 9)
-    w.shade(w.rect(10,3,4,25), GOLD, 2); w.shade(w.rect(38,3,4,25), GOLD, 2)
-    w.flat(w.line((26,8),(22,15),(29,15),(25,23), w=2), hexc('9ff4ff')); o['weapon'] = w.outline()
+    o = {}; SK = ramp('4a2430 7c4238 ae6e4e d69c70 f2c698 ffe8c8'); NV = ramp('0c1024 1a2140 2c3a62 465a88 6c86b0 a4c0d8'); FUR = ramp('2a2028 4a3c42 706058 988874 c4b698 ece2c8'); HR = ramp('3e1018 6c2016 a03c16 d2661e f49a3c ffd078'); G = GOLD; CR = ((255,255,255), (90,200,255)); CP = ramp('240c20 48142a 742030 a4343a cc5444 ec8a60')
+    c = Part(84, 108, (30, 8)); c.shade(c.poly((10,4),(50,2),(64,32),(72,66),(82,102),(68,96),(59,106),(46,95),(33,104),(18,93),(8,46)), CP, 10, 'cloth')
+    for i in range(6): c.shade(c.poly((16+i*11,90),(27+i*11,90),(22+i*11,102)), FUR, 3, 'fur', ink=False)
+    cloth(o, c, amp=6)
+    t = Part(32, 38, (16, 8)); t.shade(t.limb((16,9,12),(15,27,10)), NV, 9, 'cloth'); t.shade(t.poly((3,2),(29,2),(30,18),(16,22),(2,18)), LEATHER, 5); [t.rivet(x, 14) for x in (8,16,24)]; pair(o, 'thigh', t.outline())
+    s = Part(40, 36, (22, 5)); s.shade(s.poly((11,3),(33,3),(32,25),(13,25)), FUR, 7, 'fur'); [s.shade(s.line((11,y),(32,y+3), w=3), LEATHER, 2) for y in (9,17)]; s.shade(s.poly((3,32),(8,24),(32,23),(33,32)), LEATHER, 5); s.trim(s.poly((3,32),(5,27),(11,26),(11,32)), STEEL); s.shade(s.ell(21,6,8,6), STEEL, 5, 'metal'); s.rivet(21, 6); pair(o, 'shin', s.outline())
+    def torso(r):
+        t = Part(94, 86, (46, 80)); t.shade(t.poly((15,50),(77,50),(82,82),(64,78),(47,85),(29,78),(10,82)), NV, 8, 'cloth'); [t.shade(t.poly((x,56),(x+13,56),(x+14,76),(x+6,80),(x-1,76)), LEATHER, 4) for x in (14,66)]
+        t.shade(t.poly((9,16),(28,4),(64,4),(84,16),(79,40),(72,60),(20,60),(13,40)), STEEL, 13, 'scale', bias=-.12)
+        t.shade(t.poly((24,16),(32,16),(62,58),(54,58)), LEATHER, 3); t.shade(t.poly((62,16),(70,16),(38,58),(30,58)), LEATHER, 3); [t.rivet(x, y) for x, y in ((34,26),(40,34),(53,50),(60,26),(54,34),(40,50))]
+        for x, y in ((29,24),(65,24)): t.shade(t.ell(x,y,9,9), G, 6, 'metal'); t.engrave(G, (x-5,y),(x,y-5),(x+5,y),(x,y+5),(x-5,y)); t.shade(t.ell(x,y,2,2), STEEL if not r else NV, 2, bias=.2)
+        t.shade(t.ell(47,41,8,8), G, 6, 'metal'); t.flat(t.line((47,36),(44,41),(50,41),(47,46)), CR[1] if r else G[0])
+        t.shade(t.rect(16,55,62,8), LEATHER, 4); [t.rivet(x, 59) for x in (22,30,64,72)]; t.shade(t.poly((37,51),(57,51),(59,59),(55,68),(39,68),(35,59)), G, 5, 'metal'); t.engrave(G, (41,55),(53,64)); t.engrave(G, (53,55),(41,64))
+        t.shade(t.poly((3,17),(12,4),(32,0),(63,0),(83,5),(91,18),(83,26),(74,19),(66,27),(57,18),(47,24),(38,18),(28,27),(20,19),(11,26)), FUR, 7, 'fur')
+        if r: [t.glow(t.line(*p), *CR) for p in (((18,34),(24,38),(21,44),(27,50)),((76,34),(70,38),(73,44),(67,50)),((47,28),(44,32),(50,36)))]
+        return t.outline((90,130,210))
+    o['torso'] = torso(0); o['torso_r'] = torso(1)
+    def head(r):
+        h = Part(86, 92, (42, 64)); h.shade(h.poly((44,30),(66,32),(72,56),(66,72),(58,64),(52,72),(46,56)), HR, 7, 'fur')
+        h.shade(h.poly((16,34),(54,34),(56,52),(47,64),(21,64),(14,50)), SK, 9, 'skin')
+        h.shade(h.poly((11,50),(22,54),(38,52),(55,46),(57,62),(48,74),(42,80),(35,89),(27,82),(17,72),(9,60)), HR, 9, 'fur')
+        for x, y in ((21,70),(36,73)): h.shade(h.poly((x,y),(x+8,y),(x+7,y+15),(x+4,y+18),(x+1,y+15)), HR, 4, 'fur'); h.trim(h.rect(x,y+8,9,3), G); [h.flat(h.line((x+1,q),(x+7,q+2)), HR[1]) for q in (y+3,y+13)]
+        h.shade(h.poly((15,51),(24,48),(34,48),(42,53),(33,55),(24,53),(16,57)), HR, 4, 'fur', bias=.08); h.flat(h.rect(21,56,11,2) if not r else h.rect(19,56,15,5), hexc('30080e')); 
+        if r: h.flat(h.rect(20,56,13,1), BONE[4])
+        h.shade(h.poly((16,41),(21,41),(24,50),(14,51)), SK, 4, 'skin', bias=.05)
+        for x, w in ((13,8),(31,10)): h.flat(h.rect(x,39,w,6), SK[0]); h.flat(h.rect(x+1,41,w-2,3), CR[1] if r else hexc('bfefff')); h.flat(h.rect(x+1,41,2,2), (255,255,255))
+        h.shade(h.poly((12,37),(20,37),(21,40),(13,40)), HR, 2); h.shade(h.poly((31,39),(42,36),(43,39),(32,41)), HR, 2); h.flat(h.line((38,40),(42,50)), hexc('8a3a3a'))
+        h.shade(h.poly((12,34),(15,18),(29,9),(46,11),(56,23),(58,37),(35,35)), STEEL, 10, 'metal'); h.engrave(STEEL, (18,28),(28,16),(44,16)); h.engrave(STEEL, (40,30),(50,24)); h.trim(h.rect(11,32,48,5), G); [h.rivet(x, 34) for x in range(16,57,8)]; h.shade(h.poly((23,36),(26,9),(31,9),(30,44),(25,45)), G, 3, 'metal')
+        for i, (x1, y1) in enumerate(((84,3),(83,12),(78,20),(72,27))): h.shade(h.poly((45,30-i),(49,18+i*3),(62+(3-i),8+i*5),(x1,y1),(66,18+i*5),(54,31)), BONE, 4, 'metal', bias=.03)
+        h.shade(h.ell(49,29,5,5), G, 4, 'metal')
+        if r: h.flat(h.line((40,42),(48,38),(52,40)), CR[1]); h.glow(h.line((26,14),(29,20),(26,26),(29,32)), *CR)
+        return h.outline((90,130,210))
+    o['head'] = head(0); o['head_r'] = head(1)
+    a = Part(44, 46, (22, 12)); a.shade(a.limb((22,15,12),(21,36,9)), SK, 10, 'skin'); a.flat(a.line((16,28),(22,24),(28,28),(22,32),(16,28)), hexc('3a5a8a')); a.shade(a.poly((4,16),(8,4),(22,0),(36,4),(41,17),(34,23),(28,17),(21,24),(14,17),(8,22)), FUR, 7, 'fur'); pair(o, 'arm', a.outline())
+    f = Part(34, 42, (18, 7)); f.shade(f.limb((18,8,9),(16,28,8)), SK, 8, 'skin'); f.shade(f.poly((7,10),(28,12),(26,28),(7,26)), LEATHER, 5); f.trim(f.line((7,12),(28,14), w=3), G); f.trim(f.line((7,25),(26,27), w=3), G); f.engrave(G, (12,16),(16,22),(20,16),(23,22)); f.shade(f.ell(16,32,8,7), SK, 5, 'skin'); [f.flat(f.line((9,30+i*2),(14,30+i*2)), SK[1]) for i in range(3)]; pair(o, 'fore', f.outline())
+    def weapon(r):
+        w = Part(64, 80, (32, 66)); w.shade(w.rect(29,28,7,46), LEATHER, 3); [w.flat(w.line((29,y),(35,y+3)), G[3]) for y in range(34,70,5)]; w.trim(w.rect(27,72,11,5), G); w.trim(w.rect(26,30,13,5), G)
+        w.shade(w.poly((7,3),(57,3),(62,9),(62,26),(57,32),(7,32),(2,26),(2,9)), STEEL, 10, 'metal'); [w.shade(w.rect(x,3,5,30), G, 2, 'metal') for x in (12,47)]; [w.rivet(x, y) for x in (14,49) for y in (8,17,26)]
+        w.engrave(STEEL, (20,17),(26,9),(32,17),(38,9),(44,17),(38,25),(32,17),(26,25),(20,17)); w.engrave(STEEL, (5,10),(5,24)); w.engrave(STEEL, (58,10),(58,24))
+        if r: w.glow(w.line((22,17),(27,10),(32,17),(37,10),(42,17),(37,24),(32,17),(27,24),(22,17)), *CR); w.glow(w.line((5,10),(8,17),(4,25)), *CR); w.glow(w.line((58,10),(55,17),(59,25)), *CR)
+        return w.outline((90,130,210))
+    o['weapon'] = weapon(0); o['weapon_r'] = weapon(1)
     return o
 
-# ---------- 5. Poseidon ----------
+# ================================================================ 5. Poseidon
 def poseidon():
-    o = {}; SK = ramp('1f4a5e 2f7082 55a29e 9ad8bc'); SEA = ramp('0f2a4e 184a78 2a7ea6 6cc8d8'); BEARD = ramp('7a9aa8 a6c6ca d6ecea ffffff')
-    c = Part(92, 112, (34, 8)); c.shade(c.poly((12,4),(50,2),(66,32),(74,64),(90,92),(76,90),(78,106),(60,98),(50,108),(36,98),(22,106),(10,60)), SEA, 9)
-    for x0, x1 in ((32,42),(46,62),(22,24)): c.flat(c.line((x0,24),(x1,94), w=2), SEA[0])
-    for x, y in ((74,92),(58,98),(36,99),(22,103)): c.flat(c.rect(x,y,6,2), SEA[3])
-    o['cape'] = c.outline()
-    # Lower body is a column of turning water rather than legs.
-    l = Part(104, 66, (52, 6)); l.shade(l.poly((26,2),(78,2),(74,22),(80,40),(98,56),(102,63),(2,63),(8,54),(26,40),(32,22)), SEA, 11)
-    for y, a, b in ((14,34,62),(26,36,70),(37,30,66),(47,22,74),(56,12,60)): l.flat(l.line((a,y),((a+b)//2,y+4),(b,y+1), w=2), SEA[3]); l.flat(l.line((a+8,y+5),(b+6,y+6)), SEA[0])
-    for x in range(4,98,9): l.flat(l.ell(x+2,61,4,2), BEARD[3 if x % 2 else 2])
-    o['legF'] = l.outline()
-    t = Part(86, 74, (42, 68))
-    t.shade(t.poly((8,14),(26,4),(58,4),(76,14),(72,34),(64,60),(20,60),(12,34)), SK, 10)
-    t.flat(t.line((41,18),(41,56)), SK[0]); t.flat(t.line((18,28),(30,33),(40,28)), SK[0]); t.flat(t.line((43,28),(56,33),(68,26)), SK[0])
-    for y in (39,46,53): t.flat(t.line((26,y),(58,y)), SK[1])
-    t.shade(t.poly((58,2),(74,8),(40,64),(20,62)), SEA, 6)
-    t.shade(t.poly((15,55),(68,55),(66,66),(56,72),(48,66),(38,73),(28,66),(20,71)), GOLD, 5); t.shade(t.ell(40,61,6,6), SEA, 4); o['torso'] = t.outline()
-    h = Part(72, 94, (36, 60))
-    h.shade(h.poly((40,26),(58,30),(66,50),(70,70),(60,66),(56,76),(46,64),(40,48)), BEARD, 7)
-    h.shade(h.poly((14,28),(46,28),(50,44),(42,56),(18,56),(12,44)), SK, 8)
-    h.shade(h.poly((9,44),(20,47),(34,46),(49,42),(52,58),(46,68),(48,78),(38,76),(32,92),(24,80),(14,84),(14,70),(6,64),(10,56)), BEARD, 9)
-    for a in ((16,54,18,76),(26,54,28,82),(38,52,40,72),(46,50,47,62)): h.flat(h.line(a[:2], a[2:]), BEARD[0])
-    h.flat(h.rect(17,50,11,2), hexc('102030')); h.shade(h.poly((14,36),(18,36),(20,46),(11,46)), SK, 3)
-    h.flat(h.rect(12,34,6,3), hexc('fff0a0')); h.flat(h.rect(24,34,7,3), hexc('fff0a0')); h.flat(h.line((11,31),(18,33), w=2), BEARD[2]); h.flat(h.line((23,33),(33,30), w=2), BEARD[2])
-    h.shade(h.poly((10,30),(6,8),(16,18),(21,2),(29,16),(38,1),(42,17),(53,7),(51,31),(30,27)), GOLD, 6); h.shade(h.ell(29,22,4,4), SEA, 3); h.flat(h.rect(27,20,2,2), (255,255,255)); o['head'] = h.outline()
-    for n, r in (('armB', -.25), ('armF', 0)):
-        a = Part(40, 64, (22, 9)); a.shade(a.limb([(22,14,11),(20,32,8),(15,48,7)]), SK, 6, bias=r)
-        a.shade(a.poly((9,34),(27,36),(24,50),(7,48)), GOLD, 5, bias=r); a.shade(a.poly((9,8),(22,0),(36,6),(38,18),(28,14),(20,20),(12,15)), GOLD, 5, bias=r); a.shade(a.ell(14,55,7,6), SK, 4, bias=r); o[n] = a.outline()
-    w = Part(46, 164, (23, 96)); w.shade(w.rect(21,40,5,118), GOLD, 2)
-    w.shade(w.poly((23,1),(28,14),(26,44),(20,44),(18,14)), STEEL, 4)
-    w.shade(w.poly((5,6),(11,18),(11,30),(19,38),(19,46),(8,40),(4,30)), STEEL, 4); w.shade(w.poly((41,6),(35,18),(35,30),(27,38),(27,46),(38,40),(42,30)), STEEL, 4)
-    w.shade(w.rect(16,42,15,6), GOLD, 3); w.shade(w.ell(23,50,5,5), SEA, 4); w.shade(w.rect(19,88,9,16), SEA, 3); o['weapon'] = w.outline()
+    o = {}; SK = ramp('102838 1c4a5a 2f7078 52a096 8ccab0 d0f2d8'); SEA = ramp('08183a 0e305e 18588c 2a8cb4 66c8da d4fbff'); BD = ramp('3e5a78 6a8aa0 9cbcc4 cce2e2 eef8f4 ffffff'); CO = ramp('4a1430 80243e b8404a e2705c f8a880 ffe0c0'); G = GOLD; CR = ((235,255,255), (60,230,240))
+    c = Part(98, 118, (36, 8)); c.shade(c.poly((12,4),(54,2),(70,32),(80,66),(96,98),(82,96),(84,113),(64,103),(53,115),(38,103),(23,112),(10,62)), SEA, 11, 'cloth'); c.shade(c.line((22,109),(38,100),(53,112),(64,100),(82,110),(81,95),(94,97), w=3), BD, 2, 'water', ink=False); cloth(o, c, amp=7)
+    base = Part(116, 70, (58, 6)); W = base.poly((28,2),(88,2),(84,22),(91,42),(108,58),(113,67),(3,67),(9,57),(26,42),(34,22))
+    for i in range(4):
+        l = base.copy(); l.Y = base.Y + i*5.3; l.X = base.X + i*4; l.shade(W, SEA, 14, 'water', bias=.02); l.Y, l.X = base.Y, base.X
+        for k, (y, x0, x1) in enumerate(((13,36,82),(26,34,86),(39,28,92),(52,18,100))): q = (i*9 + k*13) % 36; l.flat(l.line((x0+q-8,y+2),(x0+q+8,y+5),(x0+q+24,y+3), w=2) & W, SEA[5]); l.flat(l.line((x0+q-4,y+6),(x0+q+18,y+7)) & W, SEA[0])
+        for k in range(14): x = 6+k*8+(i*2) % 8; l.shade(l.ell(x,65-(k+i) % 3,5,3) & l.rect(1,1,114,67), BD, 2)
+        o[f'legs{i}'] = l.outline()
+    def torso(r):
+        t = Part(96, 82, (47, 76)); t.shade(t.poly((8,16),(28,5),(66,5),(86,16),(81,38),(72,66),(22,66),(13,38)), SK, 13, 'skin')
+        t.shade(t.ell(32,26,17,10), SK, 9, 'skin', ink=False, bias=.04); t.shade(t.ell(62,26,17,10), SK, 9, 'skin', ink=False); t.flat(t.line((18,33),(30,38),(44,34)), SK[1]); t.flat(t.line((50,34),(64,38),(78,31)), SK[1])
+        for y in (41,48,55):
+            for x in (33,47): t.shade(t.rect(x,y,13,6), SK, 4, 'skin', ink=False, bias=.02)
+        t.shade(t.poly((13,38),(22,36),(28,52),(26,66),(22,66)), SK, 5, 'scale', ink=False, bias=.05); t.shade(t.poly((81,38),(73,36),(68,52),(68,66),(72,66)), SK, 5, 'scale', ink=False, bias=-.1)
+        t.shade(t.poly((64,3),(82,9),(44,72),(22,70)), SEA, 7, 'cloth'); t.trim(t.line((64,4),(23,69), w=2), G)
+        t.shade(t.line((22,10),(32,20),(47,25),(62,20),(74,9), w=2), BD, 2); [t.shade(t.ell(x,y,2.4,2.4), BD, 2, bias=.1) for x, y in ((26,15),(33,21),(40,24),(54,24),(61,21),(68,15))]; t.shade(t.poly((47,24),(53,31),(47,38),(41,31)), CO, 4, 'metal')
+        t.shade(t.poly((16,61),(77,61),(75,73),(64,80),(55,73),(43,81),(32,73),(22,79)), G, 6, 'metal'); [t.engrave(G, (x,65),(x+4,70),(x+8,65)) for x in (22,34,54,64)]; t.shade(t.ell(46,68,8,8), SEA, 6, 'metal'); t.trim(t.ring(46,68,7,9), G); t.shade(t.poly((46,62),(49,67),(46,74),(43,67)), BD, 2)
+        for x, y in ((14,14),(80,14)): t.shade(t.line((x,y),(x-4,y-10), w=2)|t.line((x,y-3),(x+5,y-11), w=2), CO, 2)
+        if r: [t.glow(t.line(*p), *CR) for p in (((20,24),(25,30),(22,38),(28,44),(26,52)),((25,30),(32,32)),((76,26),(70,32),(74,40)),((40,40),(44,46),(40,53)),((56,42),(53,50)))]
+        return t.outline((90,200,220))
+    o['torso'] = torso(0); o['torso_r'] = torso(1)
+    def head(r):
+        h = Part(92, 112, (44, 74)); h.shade(h.poly((46,30),(70,34),(80,58),(86,88),(74,80),(70,98),(58,82),(52,90),(46,58)), BD, 8, 'fur')
+        h.shade(h.poly((57,42),(74,34),(70,46),(76,52),(66,55),(60,58)), SK, 3, 'metal'); h.shade(h.poly((16,38),(56,38),(60,56),(50,68),(22,68),(14,54)), SK, 9, 'skin')
+        h.shade(h.poly((10,54),(24,58),(42,57),(60,52),(63,70),(56,82),(59,96),(47,92),(39,109),(29,95),(17,100),(17,84),(7,76),(11,66)), BD, 10, 'fur'); [h.flat(h.line(*p), BD[1], True) for p in (((20,64),(23,78),(20,92)),((32,66),(34,84),(38,100)),((46,64),(48,78),(46,88)),((56,62),(56,74)))]
+        for x, y in ((15,78),(29,92),(52,86)): h.flat(h.ring(x,y,2,3), BD[1], True)
+        h.shade(h.poly((16,56),(27,52),(38,52),(48,57),(37,60),(27,58),(16,62)), BD, 4, 'fur', bias=.08); h.flat(h.rect(22,61,14,2) if not r else h.rect(21,60,16,6), hexc('081826'))
+        h.shade(h.poly((16,45),(21,45),(24,55),(12,55)), SK, 4, 'skin', bias=.05)
+        h.shade(h.poly((11,39),(21,42),(21,45),(12,43)), BD, 2); h.shade(h.poly((26,43),(40,38),(42,41),(28,45)), BD, 2)
+        for x, w in ((13,6),(28,11)): h.flat(h.rect(x,46,w,5), SK[0]); h.flat(h.rect(x+1,47,w-2,3), hexc('fff0a0') if not r else CR[1]); h.flat(h.rect(x+1,47,2,2), (255,255,255))
+        h.shade(h.poly((11,40),(6,12),(18,24),(24,3),(34,21),(44,1),(50,22),(64,9),(61,42),(36,36)), G, 8, 'metal'); h.trim(h.poly((11,41),(12,35),(36,31),(61,37),(61,43),(36,37)), G)
+        for x, y in ((24,8),(44,6),(7,15),(63,12)): h.shade(h.ell(x,y,2.5,2.5), BD, 2, bias=.1)
+        h.shade(h.ell(35,27,5,6), SEA, 5, 'metal'); h.flat(h.rect(32,24,2,2), (255,255,255)); [h.shade(h.ell(x,31,2,2), CO, 2, bias=.1) for x in (20,50)]
+        for p in (((54,30),(60,20),(58,12)),((60,20),(67,18))): h.shade(h.line(*p, w=3), CO, 2)
+        if r: h.glow(h.line((38,44),(48,40),(56,43)), *CR); h.glow(h.line((12,45),(4,42)), *CR); [h.glow(h.line(*p), *CR) for p in (((25,10),(27,20),(24,28)),((44,8),(42,18),(46,28)))]
+        return h.outline((90,200,220))
+    o['head'] = head(0); o['head_r'] = head(1)
+    a = Part(46, 48, (23, 13)); a.shade(a.limb((23,16,12),(22,37,9)), SK, 10, 'skin'); a.trim(a.rect(12,31,20,4), G); a.shade(a.poly((3,19),(9,5),(24,0),(38,5),(44,20),(35,17),(29,24),(22,17),(15,24),(11,17)), CO, 8, 'metal'); [a.flat(a.line((23,3),p), CO[1], True) for p in ((8,16),(15,20),(23,16),(30,20),(39,17))]; pair(o, 'arm', a.outline())
+    f = Part(38, 44, (20, 7)); f.shade(f.poly((26,10),(37,16),(32,20),(36,27),(28,27)), SK, 3, 'metal'); f.shade(f.limb((20,8,9),(17,30,8)), SK, 8, 'skin'); f.shade(f.poly((8,13),(30,15),(27,30),(8,28)), G, 5, 'metal'); f.engrave(G, (12,18),(16,23),(20,18),(24,23)); f.shade(f.ell(17,34,8,7), SK, 5, 'skin'); [f.flat(f.line((10,32+i*2),(15,32+i*2)), SK[1]) for i in range(3)]; pair(o, 'fore', f.outline())
+    def weapon(r):
+        w = Part(54, 176, (27, 104)); w.shade(w.rect(24,44,6,126), G, 3, 'metal'); w.shade(w.poly((27,1),(33,16),(31,48),(23,48),(21,16)), STEEL, 5, 'metal'); w.flat(w.line((27,4),(27,46)), STEEL[5])
+        for m in (1,-1): X = lambda x: 27+m*(x-27); w.shade(w.poly((X(5),5),(X(12),20),(X(12),33),(X(22),42),(X(22),51),(X(9),44),(X(4),32)), STEEL, 4, 'metal'); w.shade(w.poly((X(5),20),(X(0),26),(X(5),29)), STEEL, 2, 'metal')
+        w.trim(w.rect(18,46,19,6), G); w.shade(w.ell(27,56,7,7), SEA, 5, 'metal'); w.trim(w.ring(27,56,6,8), G); w.shade(w.line((24,66),(18,60),(16,54), w=2)|w.line((30,68),(37,62), w=2), CO, 2)
+        w.shade(w.rect(22,94,10,20), SEA, 3, 'scale'); w.trim(w.rect(21,92,12,3), G); w.trim(w.rect(21,113,12,3), G); w.shade(w.poly((21,166),(33,166),(27,174)), G, 3, 'metal')
+        if r: [w.glow(w.line(*p), *CR) for p in (((27,6),(27,44)),((8,12),(9,30),(18,42)),((46,12),(45,30),(36,42)))]; w.glow(w.ell(27,56,3,3), *CR)
+        return w.outline((90,200,220))
+    o['weapon'] = weapon(0); o['weapon_r'] = weapon(1)
     return o
 
 ALL = dict(sp=spartan, cy=cyclops, an=anubis, th=thor, po=poseidon)

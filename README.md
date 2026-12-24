@@ -1,8 +1,8 @@
 # NOSTOS: Đường về Ithaca
 
-Game 2D pixel boss rush kiểu soul-like, chạy trên trình duyệt PC. Phaser 4, TypeScript, Vite.
+Game 2D pixel boss rush kiểu soul-like, chạy trên trình duyệt PC và điện thoại. Phaser 4, TypeScript, Vite.
 
-Năm boss: Enyalios (Sparta khổng lồ), Polyphemus, Anubis, Thor, Poseidon. Mỗi boss có 2 giai đoạn. Thắng một boss thì chọn 1 trong 3 ân huệ.
+Năm boss: Enyalios (Sparta khổng lồ), Polyphemus, Anubis, Thor, Poseidon. Mỗi boss mở màn với ít nhất 5 chiêu; mất mỗi 25% máu (75/50/25%) thì có chiêu mới hoặc chiêu cũ được nâng cấp. Thắng một boss thì chọn 1 trong 3 ân huệ.
 
 ## Chạy
 
@@ -28,13 +28,18 @@ npm run art       # vẽ lại art (Python 3, numpy, scipy, Pillow)
 | E | Uống nectar |
 | Esc, M | Tạm dừng, tắt tiếng |
 
-Tay cầm chuẩn cũng dùng được. Lóe trắng: đỡ, parry hoặc lăn. Lóe đỏ: chỉ né được.
+Điện thoại: kéo ở nửa trái màn hình để đi, nút bấm bên phải; chơi được cả ngang lẫn dọc. Tay cầm chuẩn cũng dùng được. Lóe trắng: đỡ, parry hoặc lăn. Lóe đỏ: chỉ né được.
+
+## GitHub Pages
+
+`.github/workflows/pages.yml` chạy test, build và đưa `dist` lên Pages mỗi lần push vào `main`. Bật một lần: Settings → Pages → Source: **GitHub Actions**.
 
 ## Cấu trúc
 
 - `src/sim/`: luật chơi thuần TypeScript, không phụ thuộc Phaser. `bosses.ts` chứa toàn bộ đòn đánh dưới dạng dữ liệu; thêm boss bắt đầu từ đây.
 - `src/view/`: vẽ, tư thế (`pose.ts`), âm thanh tổng hợp (`audio.ts`).
-- `art/`: script sinh sprite và nền. `art/src/hero-original.png` là ảnh nhân vật gốc.
+- `src/touch.ts`: điều khiển cảm ứng.
+- `art/`: script Python vẽ toàn bộ sprite và nền; không đọc ảnh nào. Nhân vật chính là lưới ký tự trong `hero.py`, dựa theo thiết kế gốc.
 - `tests/`: test luật chơi và bot cân bằng.
 
 Font VT323 dùng giấy phép SIL OFL.

@@ -1,5 +1,5 @@
 import { ARENA, DT, baseMods, clamp, overlap } from './types.ts';
-import type { Attack, Boss, BossDef, Button, Hazard, Hit, Input, Mods, Player, Rect, Step, World } from './types.ts';
+import type { Attack, Boss, BossDef, Button, Hazard, Hit, Input, Mods, Phase, Player, Rect, Step, World } from './types.ts';
 
 export const RUN = 168, JUMP = -440, GRAV = 1250;
 export const ROLL = { t: 0.46, v: 300, i0: 0.03, i1: 0.36 };
@@ -88,12 +88,14 @@ export function hurtBoss(w: World, dmg: number, poise: number, x: number, y: num
     b.state = 'dead'; b.t = 0; b.attack = null; b.y = 0; pose(b, 'stagger', 0.4); w.haz = []; w.over = 'win'; w.freeze = 0.35;
     w.ev.push({ t: 'win' }, { t: 'shake', v: 0.9 }); return true;
   }
-  if (b.phase === 1 && b.hp <= b.def.hp / 2 && !crit) enterPhase2(w); else damagePoise(w, poise);
+  if (phaseAt(b) > b.phase && !crit) enterPhase(w); else damagePoise(w, poise);
   return true;
 }
-function enterPhase2(w: World) {
-  const b = w.b; b.phase = 2; b.state = 'roar'; b.t = 0; b.attack = null; b.hidden = false; b.armed = true; b.y = 0; b.poise = b.def.poise; w.haz = []; pose(b, 'roar', 0.35);
-  w.ev.push({ t: 'phase' }, { t: 'shake', v: 0.8 });
+/** The phase a boss's health puts it in: one step up for every 25% lost. */
+export const phaseAt = (b: Boss) => clamp(5 - Math.ceil((b.hp / b.def.hp) * 4), 1, 4) as Phase;
+function enterPhase(w: World) {
+  const b = w.b; b.phase = phaseAt(b); b.stepHit = false; b.state = 'roar'; b.t = 0; b.attack = null; b.hidden = false; b.armed = true; b.y = 0; b.poise = b.def.poise; w.haz = []; pose(b, 'roar', 0.35);
+  w.ev.push({ t: 'phase', n: b.phase }, { t: 'shake', v: 0.8 });
 }
 function pose(b: Boss, p: string, dur: number) { b.pose = p; b.poseT = 0; b.poseDur = dur; }
 
@@ -164,10 +166,15 @@ function stepPlayer(w: World, inp: Input) {
 }
 
 // ---------------------------------------------------------------- boss
-export const bossTempo = (b: Boss) => (b.phase === 2 ? 1.12 : 1);
+export const bossTempo = (b: Boss) => 1 + (b.phase - 1) * 0.04;
+/** Skills in use during a phase: everything unlocked, minus those an unlocked upgrade replaces. */
+export function skills(def: BossDef, phase: Phase): Attack[] {
+  const open = def.attacks.filter(a => (a.from ?? 1) <= phase), old = new Set(open.map(a => a.up));
+  return open.filter(a => !old.has(a.id));
+}
 export function chooseAttack(w: World): Attack {
   const b = w.b, d = Math.abs(w.p.x - b.x);
-  const all = b.def.attacks.filter(a => !a.phase || a.phase === b.phase);
+  const all = skills(b.def, b.phase);
   let pool = all.filter(a => d >= a.range[0] && d <= a.range[1] && a.id !== b.last);
   if (!pool.length) pool = all.filter(a => d >= a.range[0] && d <= a.range[1]);
   if (!pool.length) pool = all;
@@ -192,10 +199,10 @@ function stepBoss(w: World) {
   if (b.state === 'dead') return;
   if (w.p.state === 'dead') { if (b.pose !== 'idle' && b.state !== 'attack') pose(b, 'idle', 0.4); if (b.state !== 'attack') return; }
   if (b.state === 'intro') { if ((b.wait -= DT) <= 0) { b.state = 'think'; b.wait = 0.4; } return; }
-  if (b.state === 'stagger') { if (b.t > STAGGER) { b.state = 'think'; b.wait = 0.35; b.poise = b.def.poise; pose(b, 'idle', 0.3); if (b.phase === 1 && b.hp <= b.def.hp / 2) enterPhase2(w); } return; }
+  if (b.state === 'stagger') { if (b.t > STAGGER) { b.state = 'think'; b.wait = 0.35; b.poise = b.def.poise; pose(b, 'idle', 0.3); if (phaseAt(b) > b.phase) enterPhase(w); } return; }
   if (b.state === 'roar') {
     if (b.t > 0.35 && !b.stepHit) { b.stepHit = true; sfx(w, 'roar'); if (Math.abs(w.p.x - b.x) < 150 && w.p.state !== 'roll') { w.p.vx = (Math.sign(w.p.x - b.x) || 1) * 420; setState(w.p, 'hurt'); w.p.invuln = 0.6; } }
-    if (b.t > 1.5) { b.state = 'think'; b.wait = 0.25; pose(b, 'idle', 0.3); } return;
+    if (b.t > 1.35) { b.state = 'think'; b.wait = 0.25; pose(b, 'idle', 0.3); } return;
   }
   if (b.state === 'think') {
     b.wait -= d; const dist = w.p.x - b.x, ad = Math.abs(dist);
@@ -224,7 +231,7 @@ function stepBoss(w: World) {
   }
   b.x = clamp(b.x, 34, ARENA - 34);
   if (b.t >= s.t) {
-    if (++b.step >= b.attack!.steps.length) { b.attack = null; b.state = 'think'; b.hidden = false; const [lo, hi] = b.def.think; b.wait = (lo + (hi - lo) * w.rng()) * (b.phase === 2 ? 0.75 : 1); }
+    if (++b.step >= b.attack!.steps.length) { b.attack = null; b.state = 'think'; b.hidden = false; const [lo, hi] = b.def.think; b.wait = (lo + (hi - lo) * w.rng()) * (1.06 - b.phase * 0.08); }
     else enterStep(w);
   }
 }
@@ -251,7 +258,7 @@ function stepHazards(w: World) {
       if (Math.abs(h.vx) < 12) h.hit = false; // the return trip can hit again
     }
     if (!h.hit && overlap(hazBox(h), playerBox(p)) && strikePlayer(w, h.dmg, h.vx ? h.x - Math.sign(h.vx) * 20 : p.x + p.face, h.red, h)) { h.hit = true; if (!h.pierce && !h.friendly) h.life = 0; }
-    if (!isColumn(h.kind) && h.y > -6 && h.kind !== 'hammer' && h.life > 0 && !h.friendly) { h.life = 0; w.ev.push({ t: 'poof', x: h.x, y: -4 }); if (h.kind === 'boulder') { sfx(w, 'boom'); w.ev.push({ t: 'shake', v: 0.2 }); } }
+    if (!isColumn(h.kind) && h.y > -6 && h.kind !== 'hammer' && h.kind !== 'ghost' && h.life > 0 && !h.friendly) { h.life = 0; w.ev.push({ t: 'poof', x: h.x, y: -4 }); if (h.kind === 'boulder') { sfx(w, 'boom'); w.ev.push({ t: 'shake', v: 0.2 }); } }
     if (h.x < -60 || h.x > ARENA + 60) h.life = 0;
   }
   w.haz = w.haz.filter(h => h.life > 0);

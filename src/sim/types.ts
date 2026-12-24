@@ -31,12 +31,19 @@ export interface Step {
   on?: (w: World) => void;
 }
 
+/** 1: full health, 2: under 75%, 3: under 50%, 4: under 25%. */
+export type Phase = 1 | 2 | 3 | 4;
+
 export interface Attack {
   id: string;
   /** Distances to the player at which the boss will start it. */
   range: [number, number];
   weight: number;
-  phase?: 1 | 2;
+  /** Shown to the player when the skill arrives. */
+  name: string;
+  /** First and last phase it is used in. A skill with `up` replaces that skill from its first phase on. */
+  from?: Phase;
+  up?: string;
   steps: Step[];
 }
 
@@ -69,7 +76,7 @@ export interface Player {
 }
 export interface Boss {
   def: BossDef; x: number; y: number; face: 1 | -1; hp: number; poise: number; poiseDelay: number;
-  phase: 1 | 2; attack: Attack | null; step: number; t: number; stepHit: boolean;
+  phase: Phase; attack: Attack | null; step: number; t: number; stepHit: boolean;
   state: 'intro' | 'think' | 'attack' | 'stagger' | 'roar' | 'dead';
   wait: number; last: string; pose: string; poseT: number; poseDur: number;
   leapFrom: number; leapTo: number; hidden: boolean; armed: boolean; walk: number;
@@ -80,7 +87,8 @@ export type Ev =
   | { t: 'parry' | 'block' | 'hurt' | 'dodge' | 'poof' | 'break'; x: number; y: number }
   | { t: 'glint'; red: boolean }
   | { t: 'shake'; v: number }
-  | { t: 'phase' | 'stagger' | 'win' | 'lose' | 'heal' };
+  | { t: 'phase'; n: Phase }
+  | { t: 'stagger' | 'win' | 'lose' | 'heal' };
 
 export interface World {
   time: number; freeze: number; p: Player; b: Boss; haz: Hazard[]; ev: Ev[]; mods: Mods;

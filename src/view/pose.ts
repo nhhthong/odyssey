@@ -1,16 +1,20 @@
 import RIG from '../art/rig.json';
 
-/** Angles in degrees for a figure facing left. Arms hang at 0 and swing forward-up as they grow; weapons point up at 0 and tip forward as they go negative. */
-export interface Pose { arm: number; wep: number; armB: number; lean: number; dy: number; head: number }
-type Joint = [number, number, number];
-export type Rig = Record<string, Joint>;
+/**
+ * Angles in degrees for a figure facing left. Arms hang at 0 and swing forward and up as they grow; `elb` bends the forearm further
+ * the same way. Weapons point up at 0 and tip forward as they go negative.
+ */
+export interface Pose { arm: number; elb: number; wep: number; armB: number; elbB: number; lean: number; dy: number; head: number }
+export type XY = [number, number];
+export interface Rig { hip?: XY; thigh?: number; shin?: number; legs?: XY; torso: XY; cape?: XY; head: XY; armF: XY; armB: XY; up: number; fore: number; wl: number; rest: [number, number, number, number] }
 export const rigOf = (id: string) => (RIG as unknown as Record<string, Rig>)[id];
 
-const P = (arm: number, wep: number, armB: number, lean = 0, dy = 0, head = 0): Pose => ({ arm, wep, armB, lean, dy, head });
+const P = (arm: number, elb: number, wep: number, armB: number, elbB: number, lean = 0, dy = 0, head = 0): Pose => ({ arm, elb, wep, armB, elbB, lean, dy, head });
 const POSES: Record<string, Pose> = {
-  raise: P(165, 35, 30, 7, 0, 4), slam: P(56, -136, -20, -14, 4, -4), thrustBack: P(-45, -106, 50, 9, 2), thrust: P(64, -117, -30, -13, 3),
-  sweepBack: P(-70, 105, 40, 7, 1), sweep: P(66, -124, -30, -12, 3), shield: P(-20, 8, 62, -10, 3), crouch: P(-30, 30, 25, -8, 12, 6), stomp: P(20, 20, 20, -4, 6),
-  charge: P(-45, 60, 45, -20, 4), cast: P(150, 0, 140, 5, 0, 6), point: P(85, -60, 40, -8, 0), roar: P(120, 60, 110, 8, 0, 12), recoil: P(100, 95, 20, 16, 0, 8), stagger: P(12, -104, 14, -22, 12, -16),
+  chainBack: P(-14, 30, 20, -70, 40, 9, 4), chain: P(-34, 30, 40, 84, 4, -14, 7),
+  raise: P(150, 34, 38, 22, 40, 8, 0, 5), slam: P(50, 12, -134, -30, 24, -16, 9, -5), thrustBack: P(-62, 78, -100, 48, 30, 10, 5), thrust: P(60, 10, -114, -44, 30, -15, 9),
+  sweepBack: P(-78, 20, 108, 40, 50, 8, 4), sweep: P(58, 22, -122, -40, 30, -13, 7), shield: P(-30, 50, 6, 58, 34, -12, 8), crouch: P(-44, 60, 34, 16, 60, -12, 18, 8), stomp: P(10, 40, 22, 18, 40, -4, 11),
+  charge: P(-52, 40, 62, 40, 60, -24, 9), cast: P(132, 30, -4, 122, 40, 6, 0, 7), point: P(78, 10, -62, 24, 50, -9, 3), roar: P(96, 62, 70, 88, 66, 9, 5, 14), recoil: P(92, 40, 98, 10, 40, 18, 5, 9), stagger: P(6, 22, -108, 8, 24, -22, 19, -18), clap: P(74, 26, -30, 74, 28, -12, 6, -4),
 };
-export const poseFor = (id: string, name: string): Pose => { const r = rigOf(id); return POSES[name] ?? P(r.armF[2], r.weapon[2], r.armB[2]); };
+export const poseFor = (id: string, name: string): Pose => { const [a, w, b, e] = rigOf(id).rest; return POSES[name] ?? P(a, e, w, b, 18); };
 export const lerpPose = (a: Pose, b: Pose, k: number): Pose => { const o = {} as Pose; for (const f of Object.keys(b) as (keyof Pose)[]) o[f] = a[f] + (b[f] - a[f]) * k; return o; };

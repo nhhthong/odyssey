@@ -55,7 +55,7 @@ export function music(id: string | null, level = 1) {
 function tick() {
   if (!ac || !song || ac.state !== 'running') return; if (nextT < ac.currentTime - 0.3) nextT = ac.currentTime + 0.05;
   while (nextT < ac.currentTime + 0.14) {
-    const s = song, at = nextT - ac.currentTime, i16 = idx % 16, bar = Math.floor(idx / 16), n = s.lead[idx % s.lead.length], six = 15 / s.bpm / (intensity > 1 ? 1.06 : 1);
+    const s = song, at = nextT - ac.currentTime, i16 = idx % 16, bar = Math.floor(idx / 16), n = s.lead[idx % s.lead.length], six = 15 / s.bpm / (1 + (intensity - 1) * 0.035);
     if (n !== null && (bar % 8 < 6 || i16 % 4 === 0)) { const f = freq(s, n, 1); tone(f, f, 0.34, 0.15, 'triangle', at, musBus); tone(f * 2, f * 2, 0.12, 0.035, 'square', at, musBus); if (intensity > 1) tone(f * 1.5, f * 1.5, 0.2, 0.05, 'sawtooth', at, musBus); }
     const b = s.bass[bar % 4]; if (s.kick ? i16 % (intensity > 1 ? 2 : 4) === 0 : i16 === 0) { const f = freq(s, b, -1); tone(f, f, s.kick ? 0.22 : 2.6, s.kick ? 0.2 : 0.16, s.kick ? 'sawtooth' : 'triangle', at, musBus); }
     if (s.kick[i16] === 'x') tone(130, 42, 0.22, 0.6, 'sine', at, musBus); if (s.snare[i16] === 'x') noise(0.13, 0.22, 1500, 600, 'bandpass', at, 0.7, musBus); if (intensity > 1 && i16 % 2) noise(0.04, 0.07, 7000, 6000, 'highpass', at, 0.7, musBus);

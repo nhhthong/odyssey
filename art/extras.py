@@ -6,7 +6,7 @@ from pix import *
 W, H, GY = 640, 360, 300
 
 def parts():
-    o = {}; ROCK = ramp('3a3440 5a5260 82788a aea4b0'); SEA = ramp('184a78 2a7ea6 6cc8d8 e8ffff'); SOUL = ramp('0f5a6a 1f9aa0 4ff0e0 eaffff'); SAND = ramp('6a4420 a06e34 d8a858 ffe2a0'); BOLT = ramp('3a7ad0 7ac8ff d0f4ff ffffff')
+    o = {}; ROCK = ramp('221e2c 3a3440 5a5260 82788a aea4b0 dcd4d8'); SEA = ramp('08183a 0e305e 18588c 2a8cb4 66c8da d4fbff'); SOUL = ramp('08303e 0f5a6a 1f9aa0 4ff0e0 a4fff0 ffffff'); SAND = ramp('40241c 6a4420 a06e34 d8a858 f6d088 fff4c8'); BOLT = ramp('3a7ad0 7ac8ff d0f4ff ffffff')
     p = Part(34, 34, (17, 17)); p.shade(p.poly((8,3),(22,1),(31,9),(32,22),(24,31),(10,32),(2,23),(1,11)), ROCK, 7); p.flat(p.line((10,10),(16,16),(14,24)), ROCK[0]); p.flat(p.line((22,8),(25,16)), ROCK[0]); o['x_boulder'] = p.outline()
     p = Part(26, 18, (10, 9)); p.shade(p.poly((1,9),(5,3),(11,2),(24,8),(17,10),(22,14),(11,15),(5,14)), SOUL, 5); p.flat(p.rect(4,6,2,3), INK); p.flat(p.rect(9,6,2,3), INK); o['x_soul'] = p.outline()
     p = Part(30, 26, (15, 25)); p.shade(p.poly((2,25),(5,14),(3,6),(11,11),(14,1),(19,12),(27,8),(25,17),(28,25)), SAND, 5); o['x_shock'] = p.outline()
@@ -28,6 +28,11 @@ def parts():
     for a in ((8,0,8,15),(0,8,15,8)): p.flat(p.line(a[:2], a[2:]), (255,255,255))
     p.flat(p.ell(8,8,2,2), (255,255,255)); o['x_glint'] = p
     p = Part(3, 3, (1, 1)); p.flat(p.rect(0,0,3,3), (255,255,255)); o['x_px'] = p
+    FL = ramp('6a1322 b02a1c ee6a24 ffa83c ffe07a fffbe0')
+    p = Part(48, 34, (22, 17)); p.shade(p.poly((1,19),(6,9),(14,5),(20,8),(31,1),(29,9),(46,8),(35,16),(46,22),(31,22),(35,31),(20,27),(9,29)), FL, 7, 'fur', bias=.1); p.flat(p.ell(12,18,5,4), FL[5]); o['x_flame'] = p.outline()
+    p = Part(26, 52, (10, 26)); p.shade(p.ell(16,26,15,25) & ~p.ell(25,26,16,22), SOUL, 5, 'metal', bias=.15); o['x_crescent'] = p.outline()
+    # Jackal spirit that crosses the arena in Anubis's last phase.
+    p = Part(64, 48, (32, 24)); p.shade(p.poly((2,26),(8,18),(22,16),(24,2),(32,14),(37,3),(42,18),(62,8),(52,22),(63,24),(50,31),(60,40),(42,38),(26,42),(14,34),(4,33)), SOUL, 8, 'fur'); p.flat(p.poly((22,19),(30,18),(28,24)), (255,255,255)); p.flat(p.line((5,31),(22,30)), INK); [p.shade(p.poly((x,31),(x+3,31),(x+1,36)), BONE, 1) for x in (8,13,18)]; o['x_ghost'] = p.outline()
     return o
 
 def lay(w=W+120, h=H, c=None):
@@ -64,6 +69,13 @@ def ground(cols, seed, tile=None):
 def stars(d, n, seed, c, y1=170):
     r = random.Random(seed)
     for _ in range(n): d.point((r.randint(0,760), r.randint(0,y1)), fill=c)
+
+def icon():
+    """Home-screen icon: the hero's helmet on a dusk disc."""
+    import hero
+    P = hero.parts(); im = Image.new('RGBA', (48, 48), (*hexc('2c1a34'), 255)); d = ImageDraw.Draw(im); d.rectangle((0, 30, 48, 48), fill=hexc('6b2c3c')); d.ellipse((8, 8, 42, 42), fill=hexc('f4bc6c'))
+    b, pl = P['h_body'], P['h_plume0']; bx, by = 25, 62; im.alpha_composite(pl.img(), (bx-2-pl.pivot[0], by-43-pl.pivot[1])); im.paste(b.img(), (bx-b.pivot[0], by-b.pivot[1]), b.img())
+    im.resize((192, 192), 0).convert('RGB').save('public/icon.png', optimize=True)
 
 def backgrounds():
     hx = hexc; out = 'src/art/'; r = random.Random(9)
