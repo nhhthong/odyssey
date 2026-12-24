@@ -1,5 +1,5 @@
 import type { World } from '../sim/types.ts';
-import { INK, look as style, Springs, WHITE, at, blob, cross, dab, ell, flash, fluff, glove, hose, inside, line, mix, pie, poly, star } from './ink.ts';
+import { CLAY, GLAZE, INK, OX, SLIP, look as style, Springs, WHITE, at, blob, cross, dab, ell, flash, fluff, glove, hose, inside, line, mix, pie, poly, star } from './ink.ts';
 import type { P } from './ink.ts';
 
 /**
@@ -68,7 +68,7 @@ export class Cyclops {
       if (!style) line([body(-15, -50), body(-12, -47.4), body(-9.4, -50)], 1.8); if (!style) for (const [x, y] of [[-26, -84], [-22, -82], [-24, -79]]) line([body(x, y), body(x - 1.6, y + 4)], 1.4);
       const wool = [-38, -27, -15, -2, 11, 24, 36].map((x, i) => [...body(x, -37 + Math.abs(x) * -0.10 + (i % 2) * 3), 9.5] as const); fluff([...wool, ...[-28, -14, 1, 16, 28].map(x => [...body(x, -29), 8] as const)], '#f6e8c4', 2.1); for (const x of [-30, -12, 6, 25]) { const [a, c] = body(x, -33); line([[a - 3, c], [a, c - 2.6], [a + 2.6, c], [a + 0.6, c + 1.6]], 1.2, '#8a7458'); }
       // head
-      const [nx, ny] = body(-5, -103); at(nx + k.hx, ny - 14 + k.hy, k.hr + k.rot * 0.35, () => (style ? this.mask(b.phase, k, look, dead || dizzy) : this.head(b.phase, skin, lite, k, look, dead, dizzy)), k.hs * (style ? 1.12 : 1)); this.eye = [nx + k.hx - 10, ny - 20 + k.hy];
+      const [nx, ny] = body(-5, -103); at(nx + k.hx, ny - 14 + k.hy, k.hr + k.rot * 0.35, () => (style === 3 ? this.vase(b.phase, k, look, dead || dizzy) : style ? this.mask(b.phase, k, look, dead || dizzy) : this.head(b.phase, skin, lite, k, look, dead, dizzy)), k.hs * (style ? 1.12 : 1)); this.eye = [nx + k.hx - 10, ny - 20 + k.hy];
       if (reach) this.arm(sB, hB, skin, -0.4, 'open', true);
       // club, then the near arm over it
       const a = k.ca * Math.PI / 180; this.tip = [hF[0] + Math.sin(a) * CLUB, hF[1] - Math.cos(a) * CLUB]; this.hand = hB; if (!dead) at(hF[0], hF[1], k.ca, () => this.drawClub(b.phase)); this.arm(sF, hF, skin, 0.95, 'fist', false, k.ca);
@@ -87,6 +87,18 @@ export class Cyclops {
     const B = this.club.x.bend, q = (x: number, t: number): P => [x + B * t * t, -t * CLUB]; const o = [q(-3.6, -0.24), q(-4, 0.1), q(-6.5, 0.38), q(-13, 0.68), q(-15.5, 0.95), q(-11, 1.16), q(0, 1.22), q(11, 1.16), q(15.5, 0.95), q(13, 0.68), q(6.5, 0.38), q(4, 0.1), q(3.6, -0.24)];
     if (phase > 1) for (const [x, t, r] of [[-15, 0.8, -90], [15.5, 0.86, 90], [-10, 1.14, -30], [10, 1.14, 30]]) at(q(x, t)[0], q(x, t)[1], r, () => blob([[-3.4, 2], [0, -9], [3.4, 2]], '#e8e0cc', 1.8));
     blob(o, '#b0764a', 2.5); inside(o, () => { dab([q(-12, 0.6), q(-15, 0.95), q(-9, 1.14), q(-6, 0.95), q(-6, 0.6), q(-2.5, 0.1), q(-4.5, 0.1)], '#dba36c', 0.85); }); line([q(2, 0.55), q(4, 0.7), q(3, 0.84)], 1.5); line([q(-7, 0.72), q(-7.4, 0.86)], 1.5); const [kx, ky] = q(4.4, 0.99); ell(kx, ky, 4, 3.2, '#8a5636', 1.6); ell(kx, ky, 1.6, 1.2, null, 1.2); line([q(-6.4, 0.44), q(0, 0.41), q(6.8, 0.44)], 3.6, '#5a8a86');
+  }
+  /** Black-figure profile: straight brow and nose, pointed beard, and an eye-cup eye. */
+  private vase(phase: number, k: Key, look: P, out: boolean) {
+    const mo = Math.max(0, k.mouth - 0.15) * 9, L = Math.hypot(...look) || 1, e = this.ear.x.a * 0.2;
+    at(16, 6, e, () => { for (let i = 0; i < 4; i++) blob([[-8 + i * 5, -8], [-3 + i * 5, -8], [-1 + i * 6, 12], [1 + i * 6.5, 27 - i * 2], [-3 + i * 6, 25 - i * 2], [-7 + i * 5, 10]], GLAZE, 2); }); // locks
+    at(0, mo * 0.4, mo * -1.2, () => { blob([[-22, 10], [-8, 8], [10, 2], [17, 10], [8, 26], [-8, 38], [-24, 46], [-26, 34], [-27, 20]], OX, 2.2); for (const i of [0, 1, 2, 3]) line([[-18 + i * 7, 14 - i], [-21 + i * 7, 26 - i], [-24 + i * 5.4, 38 - i * 3]], 1.7); });
+    if (mo > 1) { poly([[-27, 10], [-6, 6], [-8, 9 + mo], [-26, 12 + mo]], SLIP, 0); for (const x of [-22, -17, -12]) line([[x, 8], [x + 0.4, 12 + mo]], 1.6, GLAZE); }
+    blob([[-24, 10], [-26, 5], [-37, 3], [-35, -3], [-27, -14], [-24, -24], [-8, -31], [12, -29], [25, -16], [26, 2], [17, 12], [2, 9], [-8, 10]], GLAZE, 2.2);
+    for (let i = 0; i < 8; i++) { const a = -2.75 + i * 0.36; ell(1 + Math.cos(a) * 27, -5 + Math.sin(a) * 25.5, 4, 4, GLAZE, 1.7); } line([[-25, -17], [-8, -23], [10, -21], [25, -9]], 3.4, OX); line([[-26, -14], [-8, -20], [10, -18], [25, -6]], 1.6);
+    line([[16, -4], [22, -6], [23, 1], [18, 4], [16, 1]], 1.7); line([[-33, 1], [-30, 2.4]], 1.5);
+    if (out) { line([[-22, -5], [-10, -1], [4, -6]], 2.6, SLIP); return; } const s = 1 - k.lid * 0.55, ex = -9 + look[0] / L * 2, ey = -5 + look[1] / L * 1.6;
+    blob([[-25, -4], [-17, -5 - 9 * s], [-7, -5 - 10 * s], [3, -5 - 6 * s], [11, -2], [2, -5 + 7 * s], [-9, -5 + 9.5 * s], [-18, -5 + 7 * s]], SLIP, 1.4); inside([[-24, -4], [-17, -5 - 9 * s], [-7, -5 - 10 * s], [3, -5 - 6 * s], [10, -2], [2, -5 + 7 * s], [-9, -5 + 9.5 * s], [-18, -5 + 7 * s]], () => { ell(ex, ey, 8.6, 8.6, GLAZE, 0); ell(ex, ey, 6, 6, phase > 2 ? '#ff5a3c' : OX, 0); ell(ex, ey, 3.2, 3.2, GLAZE, 0); }); line([[-26, -10 - 8 * s + k.brow * -3], [-10, -10 - 9 * s], [8, -9 - 5 * s]], 2.4, CLAY);
   }
   /** The sober face for the dark looks: a bone mask, one hollow eye, ram's horns. */
   private mask(phase: number, k: Key, look: P, out: boolean) {

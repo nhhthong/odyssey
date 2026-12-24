@@ -1,6 +1,6 @@
 import type { World } from '../sim/types.ts';
 import { HEAVY, ROLL, SWINGS } from '../sim/world.ts';
-import { INK, look as style, Springs, WHITE, at, blob, cross, dab, ell, flash, glove, hose, line, pie, poly } from './ink.ts';
+import { CLAY, GLAZE, INK, OX, SLIP, look as style, Springs, WHITE, at, blob, cross, dab, ell, flash, glove, hose, line, pie, poly } from './ink.ts';
 import type { P } from './ink.ts';
 
 /** Figure facing left, feet at the origin. s: spear hand and angle (0 up, negative forward). d: shield hand. */
@@ -32,7 +32,7 @@ export class Hero {
     }
     this.s.to(k, hz, d, dt); this.crest.to({ a: Math.max(-34, Math.min(46, Math.abs(p.vx) * 0.13 - this.s.v.hr * 0.05 + p.vy * -0.04)) }, 3.6, 0.24, dt); this.cape.to({ a: Math.min(76, 10 + Math.abs(p.vx) * 0.32 + (p.y < -2 ? Math.max(0, p.vy) * 0.12 : 0)) }, 2.8, 0.34, dt);
   }
-  expose() { this.shown = { ...this.s.x }; if (style === 2) { this.shown.sx *= 1.35; this.shown.sr += this.s.x.sr > -20 ? 14 : 0; } }
+  expose() { this.shown = { ...this.s.x }; if (style > 1) { this.shown.sx *= 1.35; this.shown.sr += this.s.x.sr > -20 ? 14 : 0; } }
 
   draw(w: World, look: P, hit: boolean, gold: boolean) {
     const p = w.p, k = this.shown; flash(hit ? WHITE : gold ? '#ffe9a0' : null);
@@ -55,6 +55,9 @@ export class Hero {
     flash(null);
   }
   private head(w: World, look: P, s: number, mouth: number) {
+    if (style === 3) { const c = this.crest.x.a, d = look[0] > 0 ? -1 : 1; // Corinthian helmet in profile
+      at(0, 0, 0, () => { at(2, -10, c * 0.5, () => { blob([[-16, 0], [-15, -9], [-4, -16], [9, -14], [18 + c * 0.1, -4], [21 + c * 0.1, 12 + c * 0.1], [14, 10], [10, 0], [0, -6], [-9, -4]], OX, 2); for (let i = 0; i < 6; i++) line([[-11 + i * 5, -4 + Math.abs(i - 1.6) * 1.1 - 1.5], [-13 + i * 5.6, -9 + Math.abs(i - 2) * 1.6 - 2]], 1.6); });
+        blob([[-12, -6], [-6, -13], [4, -13], [11, -6], [12, 5], [10, 12], [4, 11], [1, 5], [-3, 6], [-4, 14], [-10, 13], [-12, 4]], GLAZE, 2); blob([[-3, 6], [2, 6], [3, 12], [-2, 18], [-6, 16]], OX, 1.6); line([[-11, -5], [-4, -7], [2, -5]], 1.8); blob([[-10, -1.5], [-6, -4], [0, -2], [-5, 1]], SLIP, 0); if (w.p.state === 'dead') line([[-9, -1.5], [-1, -1.5]], 1.4, GLAZE); else ell(-5.6, -1.6, 1.6, 1.9, GLAZE, 0); line([[4, -10], [9, -4], [10, 4]], 1.4, CLAY); }, s * (d ? 1 : 1)); return; }
     if (style) { const L = Math.hypot(...look) || 1, c = this.crest.x.a, off = w.p.state === 'dead', q = look[0] / L * 1.2;
       at(0, 0, 0, () => { at(1, -9, c * 0.6, () => blob([[-9, 2], [-8, -8], [0, -14], [10, -13], [20 + c * 0.1, -5], [24 + c * 0.1, 8 + c * 0.1], [15, 3], [8, 0]], '#5c2f45', 1.8)); blob([[-12, -3], [-7, -12], [3, -13], [12, -6], [12, 6], [5, 13], [-5, 14], [-11, 7]], '#dfe7e4', 2); if (style === 1) dab([[5, -12], [12, -5], [11, 6], [4, 13], [7, 0]], '#b4c3c8', 0.8);
         if (off) line([[-9, 2], [2, 2]], 2, style === 2 ? '#ffe9a0' : INK); else for (const [x, r] of [[-6.4, 2.8], [2.6, 3.2]]) ell(x + q, 1, style === 2 ? 1.5 : r, style === 2 ? 1.8 : r * 1.55, style === 2 ? '#ffe9a0' : '#0b0e1a', 0); }, s); return; }

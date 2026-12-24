@@ -4,9 +4,9 @@ export { loadArt } from './scene.ts';
 export { Fight };
 export { music } from './band.ts';
 export const start = (s: Fight) => {
-  s.mount(); const bar = document.createElement('div'), names = ['Rubber hose', 'Dark hand-drawn', 'Silhouette']; bar.className = 'looks'; bar.innerHTML = names.map((n, i) => `<button tabindex="-1">${i + 1}<span> ${n}</span></button>`).join(''); document.body.append(bar);
+  s.mount(); const bar = document.createElement('div'), names = ['Rubber hose', 'Dark hand-drawn', 'Silhouette', 'Greek vase']; bar.className = 'looks'; bar.innerHTML = names.map((n, i) => `<button tabindex="-1">${i + 1}<span> ${n}</span></button>`).join(''); document.body.append(bar);
   const set = (n: number) => { s.setStyle(n); [...bar.children].forEach((b, i) => b.classList.toggle('on', i === n)); }; [...bar.children].forEach((b, i) => b.addEventListener('click', () => { set(i); (b as HTMLElement).blur(); }));
-  addEventListener('keydown', e => { const n = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (n >= 0) set(n); }); set(1);
+  addEventListener('keydown', e => { const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code); if (n >= 0) set(n); }); set(3);
 };
 /** The trial holds one fight; `only` is its index in BOSSES. */
 export const ONLY: number | null = 1;
