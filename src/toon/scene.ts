@@ -1,11 +1,11 @@
 import { ARENA, DT, clamp } from '../sim/types.ts';
 import type { Ev, Hazard, Input, World } from '../sim/types.ts';
 import { step } from '../sim/world.ts';
-import { INK, WHITE, at, blob, boil, burst, cross, dab, ell, flash, fluff, hose, inside, line, pen, pie, poly, star } from './ink.ts';
+import { INK, look, setLook, WHITE, at, blob, boil, burst, cross, dab, ell, flash, fluff, hose, inside, line, pen, pie, poly, star } from './ink.ts';
 import type { P } from './ink.ts';
 import { Cyclops } from './cyclops.ts';
 import { Hero } from './hero.ts';
-import { beat, music, play } from './band.ts';
+import { beat, music, play, restyle } from './band.ts';
 
 const W = 640, H = 360, GROUND = 300, CEL = 1 / 24;
 const urls = import.meta.glob('./art/*.webp', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
@@ -25,6 +25,10 @@ export class Fight {
   private boss = new Cyclops(); private hero = new Hero(); private bits: Bit[] = []; private nums: Num[] = []; private smears: Smear[] = []; private hurtB = 0; private hurtP = 0; private glint = 9; private glintRed = false; private redT = 0; private wash: [string, number] = ['#fff', 0]; private iris = 1; private irisTo = 1; private scare = 0; private gasp = 0;
 
   mount() { this.size(2); document.getElementById('game')!.append(this.cv); this.onReady(); let last = performance.now(); const loop = (now: number) => { const ms = now - last; last = now; this.update(ms); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  /** Style test: 0 rubber hose, 1 dark hand-drawn, 2 silhouette. */
+  setStyle(n: number) { setLook(n); document.body.dataset.look = String(n); restyle(n > 0); }
+  private motes() { const g = this.g, t = this.clock; g.setTransform(this.q, 0, 0, this.q, 0, 0); g.fillStyle = look === 1 ? '#d8f0ee' : '#ffffff'; for (let i = 0; i < 34; i++) { const z = 0.4 + (i % 7) / 7, x = ((i * 97.3 + t * (5 + i % 5) - this.camX * z) % 680 + 680) % 680 - 20, y = (i * 53.7 + Math.sin(t * 0.5 + i) * 14 - t * (3 + i % 4) + 7200) % 330; g.globalAlpha = (0.25 + 0.25 * Math.sin(t * 1.3 + i * 2)) * (look === 1 ? 1 : 0.6); g.beginPath(); g.arc(x, y, z * (look === 1 ? 1.7 : 1.3), 0, 7); g.fill(); } g.globalAlpha = 1; }
+  private haze(x: number, y: number, r: number, c: string, a: number) { const g = this.g, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, c + '00'); g.globalAlpha = a; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
   private size(q: number) { this.q = q; this.cv.width = W * q; this.cv.height = H * q; }
   setWorld(w: World) { this.world = w; this.acc = 0; this.slow = 1; this.trauma = 0; this.redT = 0; this.glint = 9; this.bits = []; this.nums = []; this.smears = []; this.boss.reset(); this.hero.reset(); this.iris = this.attract ? 1 : 0; this.irisTo = 1; this.scare = this.gasp = 0; }
 
@@ -77,9 +81,9 @@ export class Fight {
   private draw(w: World) {
     const p = w.p, b = w.b, g = this.g, focus = this.attract ? 430 : clamp((p.x * 1.25 + b.x) / 2.25 + p.face * 14, 0, ARENA); this.camX += (clamp(focus - W / 2, 0, ARENA - W) - this.camX) * 0.09;
     const s = this.trauma ** 2 * 9, wv = this.drawings, cam = this.camX + Math.sin(this.clock * 71) * s + Math.sin(wv * 1.7) * 0.22, cy = Math.sin(this.clock * 93) * s * 0.7 + Math.sin(wv * 2.3) * 0.22; // gate weave: the film never sits quite still
-    const layer = (n: string, sf: number, y = 0) => { const i = art[n]; g.setTransform(this.q / 2, 0, 0, this.q / 2, 0, 0); const sx = clamp(cam * sf * 2, 0, i.width - W * 2); g.drawImage(i, sx, 0, W * 2, i.height, 0, (y - cy) * 2, W * 2, i.height); }, plane = (sf: number, y = 0) => g.setTransform(this.q, 0, 0, this.q, -cam * sf * this.q, (y - cy) * this.q);
+    const layer = (n: string, sf: number, y = 0) => { const i = art[(look === 1 ? 'ink_' : look ? 'fog_' : '') + n]; g.setTransform(this.q / 2, 0, 0, this.q / 2, 0, 0); const sx = clamp(cam * sf * 2, 0, i.width - W * 2); g.drawImage(i, sx, 0, W * 2, i.height, 0, (y - cy) * 2, W * 2, i.height); }, plane = (sf: number, y = 0) => g.setTransform(this.q, 0, 0, this.q, -cam * sf * this.q, (y - cy) * this.q);
     pen(g, Math.floor(this.clock * 9)); boil(0.28); const eyes = (x: number, y: number): P => [p.x - x, GROUND + p.y - 24 - y];
-    layer('far', 0.35); plane(0.35); this.moon(eyes(cam * 0.65 + 408, 104)); layer('mid', 0.55); plane(0.68); for (const [i, x] of [[0, 128], [1, 188], [2, 246]] as const) this.sheep(x, i, b.x); layer('near', 0.8); plane(0.8); this.fire(498); layer('ground', 1, GROUND);
+    layer('far', 0.35); plane(0.35); if (!look) this.moon(eyes(cam * 0.65 + 408, 104)); layer('mid', 0.55); plane(0.68); if (!look) for (const [i, x] of [[0, 128], [1, 188], [2, 246]] as const) this.sheep(x, i, b.x); layer('near', 0.8); plane(0.8); if (!look) this.fire(498); layer('ground', 1, GROUND); if (look) { g.setTransform(this.q, 0, 0, this.q, 0, 0); this.haze(b.x - cam, 215, 190, look === 1 ? '#7fb6c6' : '#e8ebe8', look === 1 ? 0.3 : 0.42); this.haze(p.x - cam, 270, 90, look === 1 ? '#7fb6c6' : '#e8ebe8', look === 1 ? 0.28 : 0.35); this.motes(); }
     plane(1, GROUND); this.shadow(p.x, 14, p.y); this.shadow(b.x + (b.state === 'dead' ? -b.face * 40 * Math.min(1, b.t * 2) : 0), b.state === 'dead' ? 74 : 50, 0); for (const h of w.haz) if (h.delay > 0 && h.y < -200) this.mark(h);
     const m = b.face > 0 ? -1 : 1, red = this.redT > 0 && Math.floor(this.redT * 24) % 2 === 0; at(b.x, b.y, 0, () => this.boss.draw(w, [(p.x - b.x) * m, p.y - 24 + 105], red, this.hurtB > 0), m, 1);
     const st = b.attack?.steps[b.step], chain = b.attack?.id === 'chain', tip: P = [b.x + (chain ? this.boss.hand[0] : this.boss.tip[0]) * m, b.y + (chain ? this.boss.hand[1] : this.boss.tip[1])];
@@ -89,9 +93,9 @@ export class Fight {
     this.smear(false); this.smear(true); for (const h of w.haz) if (h.delay <= 0) this.hazard(h);
     for (const q of this.bits) this.doodle(q);
     if (this.glint < 0.34) { const r = Math.sin(this.glint / 0.34 * Math.PI), at0 = st?.pose === 'crouch' ? [b.x + this.boss.eye[0] * m, this.boss.eye[1]] as P : tip; burst(clamp(at0[0], cam + 14, cam + W - 14), clamp(at0[1], -286, -8), 24 * r, 0.24, this.glintRed ? '#ff4a30' : WHITE, 2, 4, this.glint * 3); }
-    g.textAlign = 'center'; for (const n of this.nums) { g.font = `${n.big ? 27 : 19}px Ranchers`; g.globalAlpha = Math.min(1, n.life * 4); g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(n.v, n.x, n.y); g.fillStyle = n.big ? '#ffd65a' : WHITE; g.fillText(n.v, n.x, n.y); } g.globalAlpha = 1;
+    g.textAlign = 'center'; if (!look) for (const n of this.nums) { g.font = `${n.big ? 27 : 19}px Ranchers`; g.globalAlpha = Math.min(1, n.life * 4); g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(n.v, n.x, n.y); g.fillStyle = n.big ? '#ffd65a' : WHITE; g.fillText(n.v, n.x, n.y); } g.globalAlpha = 1;
     layer('front', 1.3); g.setTransform(this.q, 0, 0, this.q, 0, 0); if (this.wash[1] > 0) { g.globalAlpha = this.wash[1]; g.fillStyle = this.wash[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-    this.film(); if (this.iris < 0.999) { const f = this.irisTo === 0 ? b : p, r = this.iris ** 1.6 * 460; g.fillStyle = '#120c0e'; g.beginPath(); g.rect(0, 0, W, H); g.moveTo(f.x - cam + r, GROUND + f.y - 30); g.arc(f.x - cam, GROUND + f.y - 30, r, 0, 7, true); g.fill('evenodd'); }
+    if (!look) this.film(); if (this.iris < 0.999) { const f = this.irisTo === 0 ? b : p, r = this.iris ** 1.6 * 460; g.fillStyle = '#120c0e'; g.beginPath(); g.rect(0, 0, W, H); g.moveTo(f.x - cam + r, GROUND + f.y - 30); g.arc(f.x - cam, GROUND + f.y - 30, r, 0, 7, true); g.fill('evenodd'); }
     if (new URLSearchParams(location.search).has('boxes')) { plane(1, GROUND); g.strokeStyle = 'red'; g.lineWidth = 1; for (const h of st?.hits ?? []) g.strokeRect(b.face > 0 ? b.x + h.x : b.x - h.x - h.w, h.y, h.w, h.h); }
   }
   /** Dust, hairs and scratches. Paper grain is a CSS layer, so it costs nothing here. */
@@ -101,6 +105,7 @@ export class Fight {
   private smear(hero: boolean) {
     const s = this.smears.filter(q => q.hero === hero), n = s.length; if (n < 2) return; const f = s[n - 1], c = f.a, pol = (t: P): P => { let a = Math.atan2(t[1] - c[1], t[0] - c[0]); if (a > Math.PI / 2) a -= Math.PI * 2; return [a, Math.hypot(t[0] - c[0], t[1] - c[1])]; };
     const [a0, r0] = pol(s[0].b), [a1, r1] = pol(f.b); if (Math.abs(a1 - a0) < 0.3) return; const N = 16, arc = (k: number, taper: number, from = 0) => Array.from({ length: N + 1 }, (_, i): P => { const u = from + (1 - from) * i / N, a = a0 + (a1 - a0) * u, r = (r0 + (r1 - r0) * u) * (k + (1 - k) * (1 - u) * taper); return [c[0] + Math.cos(a) * r, Math.min(2, c[1] + Math.sin(a) * r)]; });
+    if (look) { const g = this.g; g.fillStyle = '#f4f8f6'; g.globalAlpha = 0.85; g.beginPath(); [...arc(1.03, 0), ...arc(hero ? 0.8 : 0.74, 1).reverse()].forEach(q => g.lineTo(...q)); g.fill(); g.globalAlpha = 1; return; }
     poly([...arc(1.03, 0), ...arc(hero ? 0.7 : 0.6, 1).reverse()], hero ? '#fff6dc' : '#dba36c', 0); line(arc(1.03, 0), hero ? 1.6 : 2.4); for (const [k, u] of hero ? [[0.86, 0.3]] : [[0.9, 0.25], [0.78, 0.45], [0.66, 0.62]]) line(arc(k, 0, u), 1.6);
   }
 
@@ -129,14 +134,15 @@ export class Fight {
     const m = h.vx > 0 ? -1 : 1, t = this.clock;
     if (h.kind === 'boulder') {
       const v = Math.hypot(h.vx, h.vy), a = Math.atan2(h.vy, h.vx) * 180 / Math.PI, k = 1 + Math.min(0.26, v / 2600); for (const y of [-10, 0, 10]) at(h.x, h.y, a, () => line([[-24, y], [-42 - Math.sin(t * 40 + y) * 7, y]], 1.7)); flash(h.friendly ? '#ffe070' : null);
-      at(h.x, h.y, a, () => at(0, 0, -a, () => at(0, 0, Math.sin(t * 9 + h.id) * 26, () => { blob([[-17, -3], [-13, -14], [-1, -18], [12, -14], [18, -2], [14, 11], [3, 17], [-10, 15]], '#9aa396', 2.4); dab([[-12, -4], [-8, -12], [2, -14], [-4, -8]], '#d8dcc8', 0.9); line([[8, -12], [11, -7], [9, -4]], 1.4); line([[-12, 9], [-8, 10]], 1.4); pie(-6, -2, 4, 5.6, 0, 1, 0.42, WHITE, 1.6); pie(4, -2, 4.4, 6, 0, 1, 0.42, WHITE, 1.6); line([[-11, -10], [-5, -8.6]], 2.2); line([[9, -11], [2, -8.6]], 2.2); ell(-1, 9, 4.6, 4, '#4a1a22', 1.7); })), k, 1 / k); flash(null);
+      at(h.x, h.y, a, () => at(0, 0, -a, () => at(0, 0, Math.sin(t * 9 + h.id) * 26, () => { blob([[-17, -3], [-13, -14], [-1, -18], [12, -14], [18, -2], [14, 11], [3, 17], [-10, 15]], '#9aa396', 2.4); dab([[-12, -4], [-8, -12], [2, -14], [-4, -8]], '#d8dcc8', 0.9); line([[8, -12], [11, -7], [9, -4]], 1.4); line([[-12, 9], [-8, 10]], 1.4); if (look) return; pie(-6, -2, 4, 5.6, 0, 1, 0.42, WHITE, 1.6); pie(4, -2, 4.4, 6, 0, 1, 0.42, WHITE, 1.6); line([[-11, -10], [-5, -8.6]], 2.2); line([[9, -11], [2, -8.6]], 2.2); ell(-1, 9, 4.6, 4, '#4a1a22', 1.7); })), k, 1 / k); flash(null);
+    } else if (h.kind === 'shock' && look) { const s = Math.sin(t * 30) * 2; at(h.x, 0, 0, () => { this.haze(0, -8, 26, '#f4f8f6', 0.5); blob([[-15, 2], [-17, -12 + s], [-9, -8], [-6, -25 - s], [1, -10], [7, -17 + s], [10, -5], [20, 2]], '#dfe7e4', look === 1 ? 1.8 : 0); }, m, 1);
     } else if (h.kind === 'shock') {
       const q = Math.sin(t * 18) * 1.4; at(h.x, 0, 0, () => { fluff([[14, -6, 6], [8, -11 + q, 8], [-3, -15 - q, 10], [-12, -9 + q, 8], [-14, -3, 5], [2, -5, 9]], '#f3e8cc', 2.1); line([[-11, -20 - q], [-3, -23 - q], [2, -18], [-3, -14], [-7, -17]], 1.7); pie(-10, -10 + q, 2.6, 3.8, -1, 0.3, 0.7, WHITE, 1.3); pie(-3, -10 + q, 2.8, 4, -1, 0.3, 0.7, WHITE, 1.3); line([[-14, -16], [-9, -14]], 1.9); line([[1, -16.6], [-4, -14]], 1.9); for (const y of [-20, -12, -4]) line([[24, y], [34 + q * 2, y]], 1.5); }, m, 1);
     } else { ell(h.x, h.y, h.w / 2, h.h / 2, '#ef7a3c', 2); cross(h.x, h.y, 4); }
   }
   private doodle(q: Bit) {
     const k = q.life / q.max;
-    if (q.kind === 'puff') { const r = q.r * (0.5 + 0.7 * Math.sin(Math.min(1, (1 - k) * 1.6) * 1.57)) * Math.min(1, k * 2.2); if (r > 0.8) { ell(q.x, q.y - r * 0.6, r, r * 0.9, q.col, 1.6); line([[q.x - r * 0.4, q.y - r * 0.4], [q.x, q.y - r * 0.2], [q.x + r * 0.4, q.y - r * 0.6]], 1); } }
+    if (q.kind === 'puff') { const r = q.r * (0.5 + 0.7 * Math.sin(Math.min(1, (1 - k) * 1.6) * 1.57)) * Math.min(1, k * 2.2); if (r > 0.8 && look) this.haze(q.x, q.y - r * 0.6, r * 2, look === 1 ? '#b8d4dc' : '#f0f2f0', 0.45 * k); else if (r > 0.8) { ell(q.x, q.y - r * 0.6, r, r * 0.9, q.col, 1.6); line([[q.x - r * 0.4, q.y - r * 0.4], [q.x, q.y - r * 0.2], [q.x + r * 0.4, q.y - r * 0.6]], 1); } }
     else if (q.kind === 'star') star(q.x, q.y, q.r * Math.min(1, k * 2.4), q.col, q.rot); else if (q.kind === 'pop') { const r = q.r * (1.25 - k * 0.7); burst(q.x, q.y, r, k > 0.5 ? 0.5 : 0.62, k > 0.35 ? q.col : '#ef7a3c', 2.2, 9, q.rot); if (k < 0.7) burst(q.x, q.y, r * 0.5, 0.5, WHITE, 1.4, 7, q.rot + 0.4); }
     else if (q.kind === 'drop') at(q.x, q.y, Math.atan2(q.vy, q.vx) * 180 / Math.PI + 90, () => blob([[0, -q.r * 1.7], [q.r, q.r * 0.4], [0, q.r * 1.2], [-q.r, q.r * 0.4]], q.col, 1.4)); else line([[q.x, q.y], [q.x + Math.cos(q.rot) * q.r, q.y + Math.sin(q.rot) * q.r]], 2.4 * k);
   }

@@ -1,5 +1,5 @@
 import type { World } from '../sim/types.ts';
-import { INK, Springs, WHITE, at, blob, cross, dab, ell, flash, fluff, glove, hose, inside, line, mix, pie, star } from './ink.ts';
+import { INK, look as style, Springs, WHITE, at, blob, cross, dab, ell, flash, fluff, glove, hose, inside, line, mix, pie, poly, star } from './ink.ts';
 import type { P } from './ink.ts';
 
 /**
@@ -51,31 +51,31 @@ export class Cyclops {
   expose() { this.shown = { ...this.s.x }; }
 
   draw(w: World, look: P, red: boolean, hit: boolean) {
-    const b = w.b, k = this.shown, h = Math.min(3, Math.floor(this.heat * 3)), f = this.heat * 3 - h, skin = mix(SKIN[h], SKIN[Math.min(3, h + 1)], f), lite = mix(LITE[h], LITE[Math.min(3, h + 1)], f), dead = b.state === 'dead', dizzy = b.state === 'stagger';
+    const b = w.b, k = this.shown, h = Math.min(3, Math.floor(this.heat * 3)), f = this.heat * 3 - h, skin = style ? '#1f2744' : mix(SKIN[h], SKIN[Math.min(3, h + 1)], f), lite = style ? '#2f3b60' : mix(LITE[h], LITE[Math.min(3, h + 1)], f), dead = b.state === 'dead', dizzy = b.state === 'stagger';
     flash(hit ? WHITE : red ? '#ff5a3c' : null);
     const fall = dead ? Math.min(1, b.t / 0.55) ** 2 : 0, bounce = dead && b.t > 0.55 ? Math.abs(Math.sin((b.t - 0.55) * 9)) * Math.exp(-(b.t - 0.55) * 5) * 14 : 0;
     at(fall * 34, -bounce - fall * 37, fall * 88, () => {
       const R = k.rot * Math.PI / 180, base = -40 + k.y, sx = 1 / Math.sqrt(k.sq), body = (x: number, y: number): P => { const X = x * sx, Y = (y + 40) * k.sq; return [k.x + X * Math.cos(R) - Y * Math.sin(R), base + X * Math.sin(R) + Y * Math.cos(R)]; };
       const run = b.pose === 'charge' && !dead, foot = (x: number, far: boolean) => { const p = this.t * 26 + (far ? 3.1 : 0), lift = run ? Math.max(0, Math.sin(p)) * 18 : b.walk && b.state === 'think' ? Math.max(0, Math.sin(this.t * 8.5 + (far ? Math.PI : 0))) * 11 : 0; return [x, -5 - lift] as P; };
-      const leg = (hip: P, x: number, far: boolean) => { const p = foot(x, far), c = far ? mix(skin, '#8a4a40', 0.32) : skin; hose(hip, [p[0], p[1] - 5], 40, far ? -0.8 : 0.8, 13, c, 2.2); this.shoe(p, lift(p), c); }; const lift = (p: P) => (p[1] < -7 ? -18 : 0);
+      const leg = (hip: P, x: number, far: boolean) => { const p = foot(x, far), c = far ? dim : skin; hose(hip, [p[0], p[1] - 5], 40, far ? -0.8 : 0.8, 13, c, 2.2); this.shoe(p, lift(p), c); }; const lift = (p: P) => (p[1] < -7 ? -18 : 0);
       const sF = body(27, -84), sB = body(-25, -86), hF: P = [k.fx, k.fy], hB: P = [k.bx, k.by], reach = Math.hypot(hB[0] - sB[0], hB[1] - sB[1]) > 78;
       // far side
-      const dim = mix(skin, '#8a4a40', 0.32); if (!reach) this.arm(sB, hB, dim, -0.9, 'open', b.phase > 1);
+      const dim = style ? '#0b0e1a' : mix(skin, '#8a4a40', 0.32); if (!reach) this.arm(sB, hB, dim, -0.9, 'open', b.phase > 1);
       leg(body(-13, -38), k.lb, true); leg(body(13, -38), k.lf + 4, false);
       // body: a pear
       const pear = ([[-20, -98], [0, -106], [20, -98], [31, -76], [41, -52], [30, -32], [0, -27], [-32, -32], [-43, -52], [-31, -76]] as P[]).map(([x, y]) => body(x, y)); blob(pear, skin, 2.6);
       inside(pear, () => { dab(([[-24, -78], [-4, -86], [12, -72], [12, -48], [-8, -36], [-34, -44], [-36, -62]] as P[]).map(([x, y]) => body(x, y)), lite, 0.9); dab(([[22, -100], [50, -60], [44, -20], [0, -20], [26, -44], [28, -74]] as P[]).map(([x, y]) => body(x, y)), '#a8483c', 0.22); }); blob(pear, null, 2.2);
-      line([body(-15, -50), body(-12, -47.4), body(-9.4, -50)], 1.8); for (const [x, y] of [[-26, -84], [-22, -82], [-24, -79]]) line([body(x, y), body(x - 1.6, y + 4)], 1.4);
+      if (!style) line([body(-15, -50), body(-12, -47.4), body(-9.4, -50)], 1.8); if (!style) for (const [x, y] of [[-26, -84], [-22, -82], [-24, -79]]) line([body(x, y), body(x - 1.6, y + 4)], 1.4);
       const wool = [-38, -27, -15, -2, 11, 24, 36].map((x, i) => [...body(x, -37 + Math.abs(x) * -0.10 + (i % 2) * 3), 9.5] as const); fluff([...wool, ...[-28, -14, 1, 16, 28].map(x => [...body(x, -29), 8] as const)], '#f6e8c4', 2.1); for (const x of [-30, -12, 6, 25]) { const [a, c] = body(x, -33); line([[a - 3, c], [a, c - 2.6], [a + 2.6, c], [a + 0.6, c + 1.6]], 1.2, '#8a7458'); }
       // head
-      const [nx, ny] = body(-5, -103); at(nx + k.hx, ny - 14 + k.hy, k.hr + k.rot * 0.35, () => this.head(b.phase, skin, lite, k, look, dead, dizzy), k.hs); this.eye = [nx + k.hx - 10, ny - 20 + k.hy];
+      const [nx, ny] = body(-5, -103); at(nx + k.hx, ny - 14 + k.hy, k.hr + k.rot * 0.35, () => (style ? this.mask(b.phase, k, look, dead || dizzy) : this.head(b.phase, skin, lite, k, look, dead, dizzy)), k.hs * (style ? 1.12 : 1)); this.eye = [nx + k.hx - 10, ny - 20 + k.hy];
       if (reach) this.arm(sB, hB, skin, -0.4, 'open', true);
       // club, then the near arm over it
       const a = k.ca * Math.PI / 180; this.tip = [hF[0] + Math.sin(a) * CLUB, hF[1] - Math.cos(a) * CLUB]; this.hand = hB; if (!dead) at(hF[0], hF[1], k.ca, () => this.drawClub(b.phase)); this.arm(sF, hF, skin, 0.95, 'fist', false, k.ca);
-      if (b.phase > 2 && !dead) { const q = (this.t * 1.7) % 1; for (const d of [-1, 1]) fluff([[nx + k.hx + d * (26 + q * 16), ny - 26 - q * 16, 3 + q * 5]], '#f4ecd8', 1.4 * (1 - q) + 0.3); }
+      if (b.phase > 2 && !dead && !style) { const q = (this.t * 1.7) % 1; for (const d of [-1, 1]) fluff([[nx + k.hx + d * (26 + q * 16), ny - 26 - q * 16, 3 + q * 5]], '#f4ecd8', 1.4 * (1 - q) + 0.3); }
       if (dizzy) for (let i = 0; i < 5; i++) { const q = this.t * 4.2 + i * 1.257, z = Math.sin(q); star(nx + k.hx + Math.cos(q) * 36, ny - 44 + z * 8, 5 + z * 1.2, '#ffd65a', q); }
     });
-    if (dead) this.spirit(b.t);
+    if (dead && !style) this.spirit(b.t);
     flash(null);
   }
   private shoe([x, y]: P, rot: number, c: string) { at(x, y, rot, () => { blob([[11, -7], [3, -11], [-10, -8], [-21, -5], [-24, 1], [-18, 5], [10, 5], [14, 0]], c, 2.3); for (const q of [-19, -13.5, -8]) line([[q, 4], [q + 0.6, -0.4]], 1.4); line([[-9, -8], [-4, -2], [-3, 5]], 3.4, '#7a4630'); line([[6, -10], [7, -3], [6, 5]], 3.4, '#7a4630'); }); }
@@ -87,6 +87,16 @@ export class Cyclops {
     const B = this.club.x.bend, q = (x: number, t: number): P => [x + B * t * t, -t * CLUB]; const o = [q(-3.6, -0.24), q(-4, 0.1), q(-6.5, 0.38), q(-13, 0.68), q(-15.5, 0.95), q(-11, 1.16), q(0, 1.22), q(11, 1.16), q(15.5, 0.95), q(13, 0.68), q(6.5, 0.38), q(4, 0.1), q(3.6, -0.24)];
     if (phase > 1) for (const [x, t, r] of [[-15, 0.8, -90], [15.5, 0.86, 90], [-10, 1.14, -30], [10, 1.14, 30]]) at(q(x, t)[0], q(x, t)[1], r, () => blob([[-3.4, 2], [0, -9], [3.4, 2]], '#e8e0cc', 1.8));
     blob(o, '#b0764a', 2.5); inside(o, () => { dab([q(-12, 0.6), q(-15, 0.95), q(-9, 1.14), q(-6, 0.95), q(-6, 0.6), q(-2.5, 0.1), q(-4.5, 0.1)], '#dba36c', 0.85); }); line([q(2, 0.55), q(4, 0.7), q(3, 0.84)], 1.5); line([q(-7, 0.72), q(-7.4, 0.86)], 1.5); const [kx, ky] = q(4.4, 0.99); ell(kx, ky, 4, 3.2, '#8a5636', 1.6); ell(kx, ky, 1.6, 1.2, null, 1.2); line([q(-6.4, 0.44), q(0, 0.41), q(6.8, 0.44)], 3.6, '#5a8a86');
+  }
+  /** The sober face for the dark looks: a bone mask, one hollow eye, ram's horns. */
+  private mask(phase: number, k: Key, look: P, out: boolean) {
+    const e = this.ear.x.a * 0.15, mo = Math.max(0, k.mouth - 0.25), L = Math.hypot(...look) || 1, bone = '#dfe7e4', fog = style === 2;
+    for (const [d, s] of [[1, 0.86], [-1, 1]] as const) at(d * 13, -18, d * 10 + e, () => blob([[-7 * d, 5], [-3 * d, -13], [9 * d, -27], [25 * d, -29], [35 * d, -17], [31 * d, -5], [29 * d, -15], [21 * d, -19], [13 * d, -14], [8 * d, 3]], '#b4c3c8', 2.2), s);
+    const o: P[] = [[-25, -10], [-16, -24], [0, -28], [16, -24], [25, -10], [23, 7], [13, 20 + mo * 5], [0, 29 + mo * 9], [-14, 20 + mo * 5], [-25, 7]]; blob(o, bone, 2.4); if (!fog) dab([[10, -26], [26, -10], [24, 8], [12, 22], [3, 28], [13, 8], [15, -10]], '#b4c3c8', 0.75);
+    const hot = phase > 2 ? '#ff5a3c' : '#f4f8f6', ex = -6 + look[0] / L * 3, ey = -5 + look[1] / L * 2;
+    if (out) line([[-17, -4], [-6, 0], [6, -4]], 3, fog ? '#ffe9a0' : INK); else if (fog) ell(ex, ey, 7.4, 7.4 * (1 - k.lid * 0.7), phase > 2 ? '#ff5a3c' : '#ffe9a0', 0); else { ell(-6, -4, 11.5, 14.5 * (1 - k.lid * 0.45), '#0b0e1a', 0); ell(ex - 3, ey, 2.6, 2.6, hot, 0); }
+    if (!fog) { line([[9, -24], [5, -17], [10, -12], [6, -7]], 1.5); if (phase > 1) line([[-20, 6], [-14, 10], [-15, 16]], 1.5); if (phase > 3) line([[14, 2], [18, 8], [13, 14]], 1.5); }
+    if (mo > 0.1) { const y = 15, h = 4 + mo * 13; poly([[-14, y], [-9, y + 3], [-5, y], [0, y + 4], [5, y], [9, y + 2], [11, y - 1], [6, y + h * 0.8], [0, y + h * 0.6], [-5, y + h], [-10, y + h * 0.6]], fog ? '#ffe9a0' : '#0b0e1a', 0); }
   }
   private head(phase: number, skin: string, lite: string, k: Key, look: P, dead: boolean, dizzy: boolean) {
     const e = this.ear.x.a, mo = Math.max(0.02, k.mouth), jaw = 1 + mo * 0.24;

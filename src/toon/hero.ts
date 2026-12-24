@@ -1,6 +1,6 @@
 import type { World } from '../sim/types.ts';
 import { HEAVY, ROLL, SWINGS } from '../sim/world.ts';
-import { INK, Springs, WHITE, at, blob, cross, dab, ell, flash, glove, hose, line, pie, poly } from './ink.ts';
+import { INK, look as style, Springs, WHITE, at, blob, cross, dab, ell, flash, glove, hose, line, pie, poly } from './ink.ts';
 import type { P } from './ink.ts';
 
 /** Figure facing left, feet at the origin. s: spear hand and angle (0 up, negative forward). d: shield hand. */
@@ -32,7 +32,7 @@ export class Hero {
     }
     this.s.to(k, hz, d, dt); this.crest.to({ a: Math.max(-34, Math.min(46, Math.abs(p.vx) * 0.13 - this.s.v.hr * 0.05 + p.vy * -0.04)) }, 3.6, 0.24, dt); this.cape.to({ a: Math.min(76, 10 + Math.abs(p.vx) * 0.32 + (p.y < -2 ? Math.max(0, p.vy) * 0.12 : 0)) }, 2.8, 0.34, dt);
   }
-  expose() { this.shown = { ...this.s.x }; }
+  expose() { this.shown = { ...this.s.x }; if (style === 2) { this.shown.sx *= 1.35; this.shown.sr += this.s.x.sr > -20 ? 14 : 0; } }
 
   draw(w: World, look: P, hit: boolean, gold: boolean) {
     const p = w.p, k = this.shown; flash(hit ? WHITE : gold ? '#ffe9a0' : null);
@@ -48,13 +48,16 @@ export class Hero {
       const jug = p.state === 'heal'; hose(sB, dH, 14, -0.8, 3.8, FACE, 1.5);
       const [hx, hy] = B(-1, -28); at(hx, hy - 7, k.hr + k.rot * 0.4, () => this.head(w, look, 1, k.mouth));
       if (jug) at(dH[0] - 1, dH[1] - 2, p.t < 0.6 ? 62 : 8, () => { blob([[-3, -9], [3, -9], [2.4, -6], [6, -1], [4.6, 6], [-4.6, 6], [-6, -1], [-2.4, -6]], '#cc7844', 1.8); line([[-5, 1], [5, 1]], 1.6); }); 
-      else at(dH[0], dH[1], 0, () => { ell(0, 0, 8.2 + (p.state === 'block' ? 2.4 : 0), 11.4 + (p.state === 'block' ? 2.6 : 0), GOLD, 2.1); ell(0, 0, 5.8, 8.4, RED, 1.3); blob([[0, -5], [1.4, -1.4], [4, 0], [1.4, 1.4], [0, 5], [-1.4, 1.4], [-4, 0], [-1.4, -1.4]], '#fff0c8', 0); });
+      else at(dH[0] * (style === 2 ? 1.25 : 1), dH[1], 0, () => { ell(0, 0, 8.2 + (p.state === 'block' ? 2.4 : 0), 11.4 + (p.state === 'block' ? 2.6 : 0), GOLD, 2.1); ell(0, 0, 5.8, 8.4, RED, 1.3); blob([[0, -5], [1.4, -1.4], [4, 0], [1.4, 1.4], [0, 5], [-1.4, 1.4], [-4, 0], [-1.4, -1.4]], '#fff0c8', 0); });
       if (!dead) { at(sH[0], sH[1], k.sr, () => { const v = Math.max(-5, Math.min(5, this.s.v.sr * -0.006)); line([[0, 15], [v * 0.2, -8], [v, -30]], 4.6); line([[0, 14.6], [v * 0.2, -8], [v, -30]], 2.2, '#c48a50'); poly([[v, -44], [v + 4.6, -32], [v, -28], [v - 4.6, -32]], '#eef0e4', 1.9); line([[v, -41], [v, -31]], 1); }); }
       const r = hose(sF, sH, 15, 0.9, 3.8, FACE, 1.5); glove(sH[0], sH[1], dead ? r : k.sr + 180, 0.52, 'fist'); const q = k.sr * Math.PI / 180; this.tip = [sH[0] + Math.sin(q) * 42, sH[1] - Math.cos(q) * 42];
     });
     flash(null);
   }
   private head(w: World, look: P, s: number, mouth: number) {
+    if (style) { const L = Math.hypot(...look) || 1, c = this.crest.x.a, off = w.p.state === 'dead', q = look[0] / L * 1.2;
+      at(0, 0, 0, () => { at(1, -9, c * 0.6, () => blob([[-9, 2], [-8, -8], [0, -14], [10, -13], [20 + c * 0.1, -5], [24 + c * 0.1, 8 + c * 0.1], [15, 3], [8, 0]], '#5c2f45', 1.8)); blob([[-12, -3], [-7, -12], [3, -13], [12, -6], [12, 6], [5, 13], [-5, 14], [-11, 7]], '#dfe7e4', 2); if (style === 1) dab([[5, -12], [12, -5], [11, 6], [4, 13], [7, 0]], '#b4c3c8', 0.8);
+        if (off) line([[-9, 2], [2, 2]], 2, style === 2 ? '#ffe9a0' : INK); else for (const [x, r] of [[-6.4, 2.8], [2.6, 3.2]]) ell(x + q, 1, style === 2 ? 1.5 : r, style === 2 ? 1.8 : r * 1.55, style === 2 ? '#ffe9a0' : '#0b0e1a', 0); }, s); return; }
     const p = w.p, bad = p.state === 'dead', ow = p.state === 'hurt', L = Math.hypot(...look) || 1, c = this.crest.x.a;
     at(0, 0, 0, () => {
       at(1, -10, c * 0.5, () => blob([[-13, 3], [-13, -6], [-5, -14], [6, -14], [14 + c * 0.06, -6], [18 + c * 0.1, 6 + c * 0.08], [12, 7], [7, -1], [0, -4], [-7, -2]], RED, 2.1));
