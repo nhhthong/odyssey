@@ -1,10 +1,13 @@
 import Phaser from 'phaser';
 import FRAMES from '../art/frames.json';
-const urls = import.meta.glob('../art/*.png', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
+import SCENERY from '../art/props.json';
+/** Animated scenery: atlas frame, frame count, position, parallax, depth, frame rate, light colour. */
+export const PROPS = SCENERY as Record<string, { f: string; n: number; x: number; y: number; s: number; d: number; r?: number; glow?: string }[]>;
+const urls = import.meta.glob('../art/*.webp', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
 const imgs: Record<string, HTMLImageElement> = {};
 /** Images are decoded before Phaser boots, so no loader or network request is involved. */
 export async function loadArt() {
-  await Promise.all(Object.entries(urls).map(async ([k, u]) => { const i = new Image(); i.src = u; await i.decode(); imgs[k.split('/').pop()!.replace('.png', '')] = i; }));
+  await Promise.all(Object.entries(urls).map(async ([k, u]) => { const i = new Image(); i.src = u; await i.decode(); imgs[k.split('/').pop()!.replace('.webp', '')] = i; }));
 }
 export function registerArt(t: Phaser.Textures.TextureManager) {
   for (const [k, i] of Object.entries(imgs)) {

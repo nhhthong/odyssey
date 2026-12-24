@@ -7,7 +7,7 @@ import type { Phase } from './sim/types.ts';
 import { baseMods } from './sim/types.ts';
 import type { Ev, World } from './sim/types.ts';
 import { loadArt } from './view/art.ts';
-import { Fight } from './view/scene.ts';
+import { Fight, PX } from './view/scene.ts';
 import { clear, listen, pad, read } from './input.ts';
 import * as touch from './touch.ts';
 import * as audio from './view/audio.ts';
@@ -115,5 +115,5 @@ let held = new Set<number>(); setInterval(() => { const g = pad(); if (!g) retur
 await loadArt(); await document.fonts.load('20px VT323', 'Ithaca 0123'); listen(document.getElementById('stage')!); document.body.classList.toggle('touch', touch.active);
 touch.mount(pause, () => { document.body.classList.add('touch'); touch.root.hidden = mode !== 'fight'; if (mode === 'title') title(); }); addEventListener('pointerdown', audio.unlock); audio.setVolume(save.vol);
 scene.read = read; scene.onEvent = event; scene.onFrame = frame; scene.onReady = title;
-new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 640, height: 360, pixelArt: true, backgroundColor: '#0e0a10', banner: false, scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene });
+new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 640 * PX, height: 360 * PX, pixelArt: true, backgroundColor: '#0e0a10', banner: false, scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene });
 if (location.hash === '#test') Object.assign(window, { __nostos: { scene, get save() { return save; }, set stage(i: number) { save.stage = save.reached = i; title(); }, get mode() { return mode; } } });

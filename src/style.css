@@ -23,7 +23,7 @@ button:hover,button:focus-visible{background:#70370f;outline:calc(var(--u)*.3) s
 .row{display:flex;gap:calc(var(--u)*1.6);justify-content:center;flex-wrap:wrap}.boon{width:calc(var(--u)*25);padding:calc(var(--u)*2) calc(var(--u)*1.4);display:flex;flex-direction:column;gap:calc(var(--u)*.9)}.boon b{font-weight:400;color:var(--gold);font-size:calc(var(--u)*3)}
 .keys{display:grid;grid-template-columns:repeat(4,auto);gap:calc(var(--u)*.5) calc(var(--u)*1.4);text-align:left;font-size:calc(var(--u)*2.3)}.keys b{font-weight:400;color:var(--gold);text-align:right}
 .foes{display:flex;gap:calc(var(--u)*1)}.foes button{padding:calc(var(--u)*.5) calc(var(--u)*1.2);font-size:calc(var(--u)*2.2)}.foes .done{color:#9fe08a}input[type=range]{accent-color:var(--gold2);width:calc(var(--u)*24);pointer-events:auto}label{display:flex;gap:calc(var(--u)*1.5);align-items:center}
-.hint{top:calc(var(--u)*12);left:0;right:0;text-align:center;text-shadow:calc(var(--u)*.2) calc(var(--u)*.2) var(--ink);opacity:0;transition:opacity .3s}.hint.on{opacity:1}.hint b{font-weight:400;color:var(--gold)}.hint i{font-style:normal;color:#ff6a50}
+.hint{top:calc(var(--u)*12);left:0;right:0;text-align:center;text-shadow:calc(var(--u)*.2) calc(var(--u)*.2) var(--ink);opacity:0;transition:opacity .3s}.hint.on{opacity:1}.hint:not(:empty){background:linear-gradient(90deg,transparent 12%,rgba(10,6,14,.72) 32%,rgba(10,6,14,.72) 68%,transparent 88%);padding:calc(var(--u)*.7) 0}.hint b{font-weight:400;color:var(--gold)}.hint i{font-style:normal;color:#ff6a50}
 
 .bh u{position:absolute;top:0;bottom:0;width:calc(var(--u)*.3);background:var(--ink)}.bh u:nth-of-type(1){left:25%}.bh u:nth-of-type(2){left:50%}.bh u:nth-of-type(3){left:75%}
 /* ---- touch */
@@ -52,3 +52,6 @@ html,body{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;
   .touch .screen h1{font-size:23dvw}.touch .screen h2{font-size:12dvw}.touch .screen p{max-width:92dvw}.touch .keys{grid-template-columns:auto auto;font-size:20px;gap:8px 16px;padding:12px}.touch .foes{flex-wrap:wrap;justify-content:center}.touch .foes button{font-size:18px}.touch .boon{width:86dvw;padding:14px}.touch .boon b{font-size:26px}.touch .toast{top:26%}
 }
 .toast{padding:calc(var(--u)*.6) 0 calc(var(--u)*1.1);background:linear-gradient(90deg,#0e0a1000,#0e0a10b0 25% 75%,#0e0a1000)}
+/* Vignette: pulls the eye to the fight. */
+#game::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 58%,transparent 58%,rgba(6,3,10,.5) 100%)}
+.touch .foe{background:radial-gradient(closest-side,rgba(10,6,14,.6),transparent)}.foe .n{text-shadow:0 0 calc(var(--u)*.8) #0a060e,calc(var(--u)*.2) calc(var(--u)*.2) var(--ink)}

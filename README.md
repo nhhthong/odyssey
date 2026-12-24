@@ -12,7 +12,7 @@
 
 Desktop and mobile. No install, no account.
 
-<img src="docs/screenshots/enyalios.png" alt="The hero faces Enyalios, a giant Spartan, as a wall of spears falls" width="860">
+<img src="docs/screenshots/enyalios.webp" alt="The hero faces Enyalios, a giant Spartan, as a wall of spears falls" width="860">
 
 </div>
 
@@ -22,22 +22,23 @@ Desktop and mobile. No install, no account.
 - **Four phases per boss.** Every boss opens with at least five skills. At 75%, 50% and 25% health it gains a new skill or upgrades an old one, and the game names what changed.
 - **Readable, punishing combat.** Manage stamina, break poise, parry on time. A white flash can be blocked, parried or rolled; a red flash can only be dodged.
 - **Boons.** Each victory offers a choice of one from three blessings that last for the rest of the run.
-- **Everything is made by code.** Python scripts draw the sprites and arenas, and the browser synthesises music and sound effects.
+- **Everything is made by code.** Python scripts draw the sprites, six-layer arenas, fire, water and lightning at 1280×720, and the browser synthesises music and sound effects.
+- **Runs anywhere.** On a slow device the game lowers its rendering resolution instead of slowing the fight down.
 - **Plays anywhere.** Keyboard and mouse, gamepad, or multi-touch in landscape and portrait.
 
 | Phase changes | Boons |
 |:---:|:---:|
-| <img src="docs/screenshots/phase.png" alt="Phase III banner naming a new and an upgraded skill"> | <img src="docs/screenshots/boon.png" alt="Choosing one of three boons"> |
+| <img src="docs/screenshots/phase.webp" alt="Phase III banner naming a new and an upgraded skill"> | <img src="docs/screenshots/boon.webp" alt="Choosing one of three boons"> |
 
 ## Bosses
 
 | | Boss | Opening skills | 75% | 50% | 25% |
 |---|---|---|---|---|---|
-| <img src="docs/screenshots/enyalios.png" alt="Enyalios" width="260"> | **Enyalios**<br>The Spartan Colossus<br>Greece · The Hot Gates | Heartpiercer, Spear Cleave, Twin Slash, Shield Bash, Skyfall | Triple Thrust, *Heartpiercer: Fire Wave* | Spear Rain, *Spear Cleave: Earthquake* | *Skyfall: Double Drop*, Phalanx of Death |
-| <img src="docs/screenshots/polyphemus.png" alt="Polyphemus" width="260"> | **Polyphemus**<br>The One-Eyed<br>Greece · Cave of the Cyclops | Club Smash, Club Sweep, Ground Stomp, Boulder Throw, Raging Charge | *Boulder Throw: Barrage*, Shackle Lash | Triple Smash, *Raging Charge: Turnabout* | Cave-In, *Ground Stomp: Aftershock* |
-| <img src="docs/screenshots/anubis.png" alt="Anubis" width="260"> | **Anubis**<br>The Weigher of Souls<br>Egypt · Temple of Sand | Blade Flurry, Sand Dash, Vanish, Summon Souls, Sand Spikes | *Summon Souls: Five Shades*, Cross Slash | Judgement, *Double Vanish* | *Sand Dash: Triple Shadow*, Hounds of Duat |
-| <img src="docs/screenshots/thor.png" alt="Thor" width="260"> | **Thor**<br>The Thunderer<br>The North · Peaks of Jötunheim | Hammer Throw, Thunder Slam, Hammer Spin, Thunderfall, Call Lightning | *Hammer Throw: Lightning Rod*, Thunderclap | Lightning Storm, *Thunder Combo* | *Hammer Spin: Gale*, Ragnarök |
-| <img src="docs/screenshots/poseidon.png" alt="Poseidon" width="260"> | **Poseidon**<br>The Earth-Shaker<br>The Last Sea · Sunken Temple | Twin Trident, Tidal Sweep, Raging Wave, Waterspout, Sea Bubbles, Flood Rush | Nine Pillars, *Waterspout: Twins* | Maelstrom, *Wrath of the Sea* | *Raging Wave: Three Swells*, Trident Rain |
+| <img src="docs/screenshots/enyalios.webp" alt="Enyalios" width="260"> | **Enyalios**<br>The Spartan Colossus<br>Greece · The Hot Gates | Heartpiercer, Spear Cleave, Twin Slash, Shield Bash, Skyfall | Triple Thrust, *Heartpiercer: Fire Wave* | Spear Rain, *Spear Cleave: Earthquake* | *Skyfall: Double Drop*, Phalanx of Death |
+| <img src="docs/screenshots/polyphemus.webp" alt="Polyphemus" width="260"> | **Polyphemus**<br>The One-Eyed<br>Greece · Cave of the Cyclops | Club Smash, Club Sweep, Ground Stomp, Boulder Throw, Raging Charge | *Boulder Throw: Barrage*, Shackle Lash | Triple Smash, *Raging Charge: Turnabout* | Cave-In, *Ground Stomp: Aftershock* |
+| <img src="docs/screenshots/anubis.webp" alt="Anubis" width="260"> | **Anubis**<br>The Weigher of Souls<br>Egypt · Temple of Sand | Blade Flurry, Sand Dash, Vanish, Summon Souls, Sand Spikes | *Summon Souls: Five Shades*, Cross Slash | Judgement, *Double Vanish* | *Sand Dash: Triple Shadow*, Hounds of Duat |
+| <img src="docs/screenshots/thor.webp" alt="Thor" width="260"> | **Thor**<br>The Thunderer<br>The North · Peaks of Jötunheim | Hammer Throw, Thunder Slam, Hammer Spin, Thunderfall, Call Lightning | *Hammer Throw: Lightning Rod*, Thunderclap | Lightning Storm, *Thunder Combo* | *Hammer Spin: Gale*, Ragnarök |
+| <img src="docs/screenshots/poseidon.webp" alt="Poseidon" width="260"> | **Poseidon**<br>The Earth-Shaker<br>The Last Sea · Sunken Temple | Twin Trident, Tidal Sweep, Raging Wave, Waterspout, Sea Bubbles, Flood Rush | Nine Pillars, *Waterspout: Twins* | Maelstrom, *Wrath of the Sea* | *Raging Wave: Three Swells*, Trident Rain |
 
 *Italics mark an upgrade that replaces an earlier skill.*
 
@@ -57,7 +58,7 @@ Desktop and mobile. No install, no account.
 
 Standard gamepads also work.
 
-<div align="center"><img src="docs/screenshots/mobile.png" alt="Touch controls on a phone in landscape" width="720"></div>
+<div align="center"><img src="docs/screenshots/mobile.webp" alt="Touch controls on a phone in landscape" width="720"></div>
 
 ## Getting started
 

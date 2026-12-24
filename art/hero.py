@@ -1,4 +1,4 @@
-"""The hero as a character grid plus the code that cuts it into movable parts. No image file is read."""
+"""The hero as a character grid plus the code that smooths, relights and cuts it into movable parts. No image file is read."""
 import numpy as np
 from scipy.ndimage import binary_fill_holes, label
 from pix import *
@@ -79,7 +79,22 @@ def cut(g, m, pivot, solid=True):
     if solid:
         c = binary_fill_holes(grow(grow(on))); a[(~grow(~c) | grow(on)) & ~on] = (*INK, 255)
     ys, xs = np.nonzero(a[..., 3]); x0, x1, y0, y1 = xs.min(), xs.max()+1, ys.min(), ys.max()+1
-    p = Part(x1-x0, y1-y0, (pivot[0]-x0, pivot[1]-y0)); p.a = a[y0:y1, x0:x1].copy(); return p
+    p = Part(x1-x0, y1-y0, (pivot[0]-x0, pivot[1]-y0)); p.a = up(a[y0:y1, x0:x1]); return relight(p)
+
+def up(a):
+    """Scale2x: doubles the grid and rounds its staircases without inventing colours."""
+    v = np.pad(a.astype(np.int64), ((1, 1), (1, 1), (0, 0)), mode='edge') @ (1, 256, 65536, 1 << 24); E, B, D, F, Q = v[1:-1, 1:-1], v[:-2, 1:-1], v[1:-1, :-2], v[1:-1, 2:], v[2:, 1:-1]
+    o = np.empty((a.shape[0]*2, a.shape[1]*2), np.int64); ok = (B != Q) & (D != F); o[::2, ::2] = np.where(ok & (D == B), D, E); o[::2, 1::2] = np.where(ok & (B == F), F, E); o[1::2, ::2] = np.where(ok & (D == Q), D, E); o[1::2, 1::2] = np.where(ok & (Q == F), F, E)
+    return np.stack([(o >> i) & 255 for i in (0, 8, 16, 24)], -1).astype(np.uint8)
+def relight(p):
+    """Give the flat gold and red areas form, sheen and weave while keeping the drawn light and dark shapes."""
+    src = p.a.copy(); rgb = src[..., :3].astype(int)
+    for keys, r, tex, R in (('YGBb', GOLD, 'metal', 5), ('Rrd', RED, 'fur', 4)):
+        m = np.zeros(src.shape[:2], bool); lum = np.zeros(src.shape[:2])
+        for i, k in enumerate(keys): q = (rgb == hexc(KEY[k])).all(-1) & (src[..., 3] > 0); m |= q; lum[q] = (4.1, 2.9, 1.6, .8)[i] if len(keys) == 4 else (3.0, 1.9, .8)[i]
+        if not m.any(): continue
+        t = Part(p.w, p.h, p.pivot); t.shade(m, [(i*20, i*20, i*20) for i in range(6)], R, tex); lit = t.a[..., 0]/20; v = np.clip(lum*.62 + lit*.46 - .1, 0, 5); p.a[m, :3] = expand(r)[(v*2).round().astype(int)][m]
+    return p
 
 def parts():
     g = grid(); Y, X = np.mgrid[0:64, 0:64]; on = g[..., 3] > 0; out = {}
@@ -92,16 +107,14 @@ def parts():
     plume = red & (Y < 32)
     cape = red & (Y >= 42) & ~((Y < 48) & (X < 38))
     g2 = g.copy()
-    # Metal highlights the flat source lacks: a specular run on the dome and the cheek plates.
-    for x, y in ((26,17),(27,17),(28,19),(27,20),(28,21),(27,22),(41,30),(41,31)): g2[y, x] = (*hexc('fff4b8'), 255)
     out['h_body'] = cut(g2, on & ~spear & ~shield & ~hand & ~legL & ~legR & ~plume & ~cape, (32, 59))
     out['h_legL'] = cut(g, legL, (25, 54)); out['h_legR'] = cut(g, legR, (37, 54))
     # Cape: redrawn whole behind the body so nothing is missing when the shield moves.
-    c = Part(44, 36, (20, 4)); c.shade(c.poly((8,2),(27,1),(34,10),(40,24),(42,33),(36,31),(31,34),(24,30),(17,33),(11,30),(5,32),(4,16)), RED, 6, 'cloth')
-    for i, q in enumerate(sway(c, 4, 4, 18)): out[f'h_cape{i}'] = q.outline()
+    c = Part(44, 36, (20, 4)); c.shade(c.poly((8,2),(27,1),(34,10),(40,24),(42,33),(36,31),(31,34),(24,30),(17,33),(11,30),(5,32),(4,16)), RED, 6, 'cloth'); c.band('#######.|#.....#.|#.###.#.|#.#...#.|#.#####.', 6, 40, lambda x: 24.5+1.4*math.sin(x/3.2), GOLD[3], RED[0])
+    for i, q in enumerate(sway(c, 6, 4, 18)): out[f'h_cape{i}'] = q.outline()
     # Plume: the drawn crest, swayed from its root on the helmet.
     pl = cut(g, plume, (30, 16))
-    for i, q in enumerate(sway(pl, 4, 3, 16)): out[f'h_plume{i}'] = q
+    for i, q in enumerate(sway(pl, 6, 3, 16)): out[f'h_plume{i}'] = q
     s = Part(18, 18, (9, 9)); s.shade(s.ell(8.5, 8.5, 7.5, 7.5), GOLD, 5, 'metal'); s.flat(s.ring(8.5, 8.5, 5, 6), GOLD[1]); s.shade(s.poly((8,4),(13,13),(11,13),(8,8),(6,13),(4,13)), RED, 2, ink=False, bias=.2); out['h_shield'] = s.outline()
     s = Part(13, 66, (6, 40)); s.flat(s.rect(5, 12, 1, 52), GOLD[3]); s.flat(s.rect(6, 12, 1, 52), GOLD[1])
     for y in range(36, 46, 2): s.flat(s.rect(5, y, 2, 1), RED[3])
